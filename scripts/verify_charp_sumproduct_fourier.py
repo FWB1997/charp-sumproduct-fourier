@@ -15,7 +15,7 @@ import numpy as np
 
 
 # ---------------------------------------------------------------------------
-# Basic exact arithmetic in F_p[t]/(t^m), F_4[t]/(t^m), and F_8[t]/(t^m)
+# Basic exact arithmetic in F_p[t]/(t^m), F_4[t]/(t^m), F_8[t]/(t^m), F_16[t]/(t^m)
 # ---------------------------------------------------------------------------
 
 def wht_f2(vec):
@@ -66,6 +66,99 @@ def build_f8_tables():
 
 
 F8_MUL, F8_INV = build_f8_tables()
+
+
+def build_f16_tables():
+    """Exact F_16 = F_2[alpha]/(alpha^4 + alpha + 1) multiplication and inverse tables."""
+    mul = [[0] * 16 for _ in range(16)]
+    for x in range(16):
+        for y in range(16):
+            res = 0
+            a, b = x, y
+            for _ in range(4):
+                if b & 1:
+                    res ^= a
+                hi = a & 8
+                a = (a << 1) & 15
+                if hi:
+                    a ^= 3  # alpha^4 = alpha + 1 -> 0b0011
+                b >>= 1
+            mul[x][y] = res
+    inv = [0] * 16
+    for x in range(1, 16):
+        for y in range(1, 16):
+            if mul[x][y] == 1:
+                inv[x] = y
+                break
+        assert inv[x] != 0
+    # Verify exact multiplicative group F_16^x of order 15
+    for x in range(1, 16):
+        p = 1
+        for _ in range(15):
+            p = mul[p][x]
+        assert p == 1
+    return tuple(tuple(row) for row in mul), tuple(inv)
+
+
+F16_MUL, F16_INV = build_f16_tables()
+
+
+def f16_pow(x, e):
+    res = 1
+    for _ in range(e):
+        res = F16_MUL[res][x]
+    return res
+
+
+def f16_poly_mul(a, b, m):
+    out = [0] * m
+    for i in range(m):
+        ai = a[i]
+        if ai:
+            row = F16_MUL[ai]
+            for j in range(m - i):
+                out[i + j] ^= row[b[j]]
+    return out
+
+
+def f16_poly_inv(a, m):
+    assert a[0] != 0
+    inv0 = F16_INV[a[0]]
+    res = [inv0] + [0] * (m - 1)
+    for k in range(1, m):
+        s = 0
+        for i in range(1, k + 1):
+            ai = a[i]
+            if ai:
+                s ^= F16_MUL[ai][res[k - i]]
+        res[k] = F16_MUL[inv0][s]
+    return res
+
+
+def f2_rank(rows):
+    """Exact rank over F_2 of a list of 0/1 row vectors."""
+    if not rows:
+        return 0
+    mat = [r[:] for r in rows]
+    ncols = len(mat[0])
+    rank = 0
+    for c in range(ncols):
+        piv = None
+        for i in range(rank, len(mat)):
+            if mat[i][c]:
+                piv = i
+                break
+        if piv is None:
+            continue
+        mat[rank], mat[piv] = mat[piv], mat[rank]
+        piv_row = mat[rank]
+        for i in range(len(mat)):
+            if i != rank and mat[i][c]:
+                row_i = mat[i]
+                for j in range(c, ncols):
+                    row_i[j] ^= piv_row[j]
+        rank += 1
+    return rank
 
 
 def f8_poly_mul(a, b, m):
@@ -752,6 +845,258 @@ def run_twisted_subring_litmus():
 
 
 # ---------------------------------------------------------------------------
+# Control R4: Non-Monomial Subring Counterexamples & Strict Separation Q_2 < T_2
+# ---------------------------------------------------------------------------
+
+def run_nonmonomial_subring_and_qt_litmus():
+    print("\n=== CONTROL R4: NON-MONOMIAL SUBRING COUNTEREXAMPLES & STRICT SEPARATION Q_2 < T_2 ===")
+
+    def f2_mul_int(a_int, b_int, m):
+        res = 0
+        mask = (1 << m) - 1
+        for i in range(m):
+            if (a_int >> i) & 1:
+                res ^= (b_int << i) & mask
+        return res
+
+    def f2_inv_int(a_int, m):
+        assert (a_int & 1) == 1
+        vec = [(a_int >> i) & 1 for i in range(m)]
+        inv_vec = f2_poly_inv(vec, m)
+        out = 0
+        for i, bit in enumerate(inv_vec):
+            if bit:
+                out |= 1 << i
+        assert f2_mul_int(a_int, out, m) == 1
+        return out
+
+    def build_u_subring(u_int, d, m):
+        """Build S_m = F_2[[u]]/(t^m) for v_t(u) = d with d | m."""
+        assert m % d == 0
+        kmax = m // d
+        basis_ints = [1]
+        cur = 1
+        for _ in range(1, kmax):
+            cur = f2_mul_int(cur, u_int, m)
+            basis_ints.append(cur)
+        elems = [0]
+        for g in basis_ints:
+            elems = elems + [x ^ g for x in elems]
+        return basis_ints, elems
+
+    def exact_flattening_ratio_f2(M_elems, B_elems, m):
+        size = 1 << m
+        V_arr = np.zeros(size, dtype=np.float64)
+        V_arr[M_elems] = 1.0 / len(M_elems)
+        nu_l2 = float(np.sum(V_arr * V_arr))
+        nu_hat = wht_f2(V_arr)
+        total_l2 = 0.0
+        for b in B_elems:
+            bV = np.zeros(size, dtype=np.float64)
+            for x in M_elems:
+                bV[f2_mul_int(b, x, m)] += 1.0 / len(M_elems)
+            conv_hat = nu_hat * wht_f2(bV)
+            total_l2 += float(np.sum(conv_hat * conv_hat)) / size
+        return (total_l2 / len(B_elems)) / nu_l2
+
+    def dim_cap_monomial_la(u_vec, d, m):
+        """Exact dim_{F_2}(F_2[[u]]/(t^m) cap F_2[[t^d]]/(t^m)) via F_2 linear algebra."""
+        assert m % d == 0
+        kmax = m // d
+        basis = [[1] + [0] * (m - 1)]
+        cur = basis[0]
+        for _ in range(1, kmax):
+            cur = f2_poly_mul(cur, u_vec, m)
+            basis.append(cur)
+        bad_cols = [j for j in range(m) if (j % d) != 0]
+        mat = [[b[j] for j in bad_cols] for b in basis]
+        return kmax - f2_rank(mat)
+
+    def max_monomial_coset_mass(basis_ints, d, m):
+        """Exact max_{w in R_m^x, a in R_m} sigma(w R^{(d,1,1)}_m + a) for S_m^x = 1 + u S_m."""
+        # Every unit w = w_0(t^d) * (1 + sum_{j % d != 0} c_j t^j) mod (R^{(d,1,1)}_m)^x
+        uS_vecs = [[(g >> i) & 1 for i in range(m)] for g in basis_ints[1:]]
+        Rd_vecs = []
+        for j in range(0, m, d):
+            v = [0] * m
+            v[j] = 1
+            Rd_vecs.append(v)
+        non_d = [j for j in range(m) if (j % d) != 0]
+        best_dim = 0
+        for mask in range(1 << len(non_d)):
+            w = [1] + [0] * (m - 1)
+            for idx, j in enumerate(non_d):
+                if (mask >> idx) & 1:
+                    w[j] = 1
+            wR = [f2_poly_mul(w, r, m) for r in Rd_vecs]
+            d_int = len(uS_vecs) + len(wR) - f2_rank(uS_vecs + wR)
+            if d_int > best_dim:
+                best_dim = d_int
+        return best_dim, (1 << best_dim) / float(1 << len(uS_vecs))
+
+    # --- R4(a): Critical non-monomial subring S_m = F_2[[u]]/(t^m), u = t^2 + t^3 ---
+    print("  [R4a] Critical non-monomial subring S_m = F_2[[t^2+t^3]]/(t^m) (kappa_nu=kappa_sigma=1/2, sum=1):")
+    u_a = (1 << 2) | (1 << 3)
+    for m in [8, 12]:
+        basis_S, S_elems = build_u_subring(u_a, 2, m)
+        S_set = set(S_elems)
+        assert len(S_set) == (1 << (m // 2)), f"Expected |S_{m}| = 2^{m//2}, got {len(S_set)}"
+        # Exhaustive multiplicative closure of S_m
+        for a in S_elems:
+            for b in S_elems:
+                assert f2_mul_int(a, b, m) in S_set, f"S_{m} not multiplicatively closed!"
+        B_elems = [x for x in S_elems if (x & 1) == 1]
+        B_set = set(B_elems)
+        assert len(B_elems) == (1 << (m // 2 - 1))
+        # Verify S_m^x in Q_{2,1,1}(m) <= T_{2,1,1}(m)
+        B_invs = {b: f2_inv_int(b, m) for b in B_elems}
+        assert all(inv_b in B_set for inv_b in B_invs.values())
+        quot_set = {f2_mul_int(b1, B_invs[b2], m) for b1 in B_elems for b2 in B_elems}
+        assert quot_set == B_set
+        for q1 in quot_set:
+            for q2 in quot_set:
+                d_int = q1 ^ q2
+                if d_int:
+                    v = (d_int & -d_int).bit_length() - 1
+                    assert (v % 2) == 0, f"Unexpected odd quotient valuation {v}"
+
+        # Complementary module M_m = t * S_m
+        M_elems = [f2_mul_int(1 << 1, x, m) for x in S_elems]
+        M_set = set(M_elems)
+        assert len(M_set) == (1 << (m // 2)) and S_set.isdisjoint(M_set - {0})
+        for b in B_elems:
+            for x in M_elems:
+                assert f2_mul_int(b, x, m) in M_set
+
+        ratio = exact_flattening_ratio_f2(M_elems, B_elems, m)
+        assert abs(ratio - 1.0) < 1e-12, f"Expected exact zero flattening ratio=1.0, got {ratio}"
+
+        # Exact intersection S_m cap F_2[[t^2]]/(t^m) (direct set check + LA check)
+        mon_mask = sum(1 << j for j in range(0, m, 2))
+        inter = [x for x in S_elems if (x & ~mon_mask) == 0]
+        dim_inter = int(round(math.log2(len(inter))))
+        assert (1 << dim_inter) == len(inter)
+        u_vec = [0] * m
+        u_vec[2] = 1
+        u_vec[3] = 1
+        dim_inter_la = dim_cap_monomial_la(u_vec, 2, m)
+        assert dim_inter == dim_inter_la == m // 4, f"Expected dim = {m//4}, got {dim_inter}"
+
+        # Exact max coset mass over ALL units w and translates a
+        best_d, max_mass = max_monomial_coset_mass(basis_S, 2, m)
+        assert abs(max_mass - 2.0 ** (1 - m // 4)) < 1e-12
+        print(
+            f"    m={m:2d}: dim(S_m)={m//2}, dim(M_m)={m//2}, S_m^x in Q_{{2,1,1}}({m}), "
+            f"flattening ratio={ratio:.6f} | "
+            f"dim(S_m cap F_2[[t^2]])={dim_inter}/{m//2} (=m/4), "
+            f"max_{{w,a}} sigma(w R^(2,1,1) + a)={max_mass:.6f} (2^{math.log2(max_mass):.1f})"
+        )
+
+    # --- R4(b): Strictly sub-half non-monomial subring S_m = F_2[[u]]/(t^m), u = t^3 + t^4 ---
+    print("  [R4b] Sub-half non-monomial subring S_m = F_2[[t^3+t^4]]/(t^m) (kappa_nu=kappa_sigma=1/3, sum=2/3<1):")
+    u_b = (1 << 3) | (1 << 4)
+    for m in [9, 12]:
+        basis_S, S_elems = build_u_subring(u_b, 3, m)
+        S_set = set(S_elems)
+        assert len(S_set) == (1 << (m // 3))
+        for a in S_elems:
+            for b in S_elems:
+                assert f2_mul_int(a, b, m) in S_set
+        B_elems = [x for x in S_elems if (x & 1) == 1]
+        B_set = set(B_elems)
+        B_invs = {b: f2_inv_int(b, m) for b in B_elems}
+        quot_set = {f2_mul_int(b1, B_invs[b2], m) for b1 in B_elems for b2 in B_elems}
+        assert quot_set == B_set
+        for q1 in quot_set:
+            for q2 in quot_set:
+                d_int = q1 ^ q2
+                if d_int:
+                    v = (d_int & -d_int).bit_length() - 1
+                    assert (v % 3) == 0
+
+        M_elems = [f2_mul_int(1 << 1, x, m) for x in S_elems]
+        M_set = set(M_elems)
+        assert len(M_set) == (1 << (m // 3)) and S_set.isdisjoint(M_set - {0})
+        ratio = exact_flattening_ratio_f2(M_elems, B_elems, m)
+        assert abs(ratio - 1.0) < 1e-12
+
+        mon_mask = sum(1 << j for j in range(0, m, 3))
+        inter = [x for x in S_elems if (x & ~mon_mask) == 0]
+        dim_inter = int(round(math.log2(len(inter))))
+        assert (1 << dim_inter) == len(inter)
+        u_vec = [0] * m
+        u_vec[3] = 1
+        u_vec[4] = 1
+        assert dim_inter == dim_cap_monomial_la(u_vec, 3, m) == 1
+        best_d, max_mass = max_monomial_coset_mass(basis_S, 3, m)
+        assert best_d == 1
+        print(
+            f"    m={m:2d}: dim(S_m)={m//3}, dim(M_m)={m//3}, S_m^x in Q_{{3,1,1}}({m}), "
+            f"flattening ratio={ratio:.6f} | "
+            f"dim(S_m cap F_2[[t^3]])={dim_inter}/{m//3}, "
+            f"max_{{w,a}} sigma(w R^(3,1,1) + a)={max_mass:.6f} (2^{math.log2(max_mass):.1f})"
+        )
+
+    # Higher-m linear-algebra check for S_m cap F_2[[t^3]]/(t^m)
+    la_results = []
+    expected_la = {9: 1, 12: 1, 18: 2, 36: 2, 48: 1, 63: 3}
+    for m_hi in [9, 12, 18, 36, 48, 63]:
+        u_vec = [0] * m_hi
+        u_vec[3] = 1
+        u_vec[4] = 1
+        d_hi = dim_cap_monomial_la(u_vec, 3, m_hi)
+        assert d_hi == expected_la[m_hi], f"At m={m_hi}, expected dim={expected_la[m_hi]}, got {d_hi}"
+        la_results.append(f"m={m_hi}: {d_hi}/{m_hi//3}")
+    print(f"    LA dims dim(S_m cap F_2[[t^3]]/(t^m)) / dim(S_m): {', '.join(la_results)} (sub-log boundary artifacts, drops back to 1 at m=48)")
+
+    # --- R4(c): Strict quotient-tree separation Q_2(8) < T_2(8) in F_5[t]/(t^8) ---
+    p, m = 5, 8
+
+    def poly_val_t(a):
+        for i, c in enumerate(a):
+            if c != 0:
+                return i
+        return None
+
+    E1 = []
+    E1_map = {}
+    for c2 in range(p):
+        for c4 in range(p):
+            for c6 in range(p):
+                x = [0, 0, c2, 0, c4, 0, c6, 0]
+                x2 = fp_poly_mul(x, x, p, m)
+                tx2 = [0] + x2[:m - 1]
+                b = [((1 if i == 0 else 0) + x[i] + tx2[i]) % p for i in range(m)]
+                E1.append(b)
+                E1_map[(c2, c4, c6)] = b
+    assert len(E1) == 125
+
+    diff_vals = set()
+    for b1 in E1:
+        for b2 in E1:
+            if b1 != b2:
+                diff_vals.add(poly_val_t(fp_poly_sub(b1, b2, p, m)))
+    assert diff_vals == {2, 4, 6}, f"Expected all even diff valuations {{2,4,6}}, got {diff_vals}"
+
+    # Explicit witness: x1 = t^2 - t^4, x2 = 0, x3 = 2t^2, x4 = t^2
+    b1 = E1_map[(1, 4, 0)]
+    b2 = E1_map[(0, 0, 0)]
+    b3 = E1_map[(2, 0, 0)]
+    b4 = E1_map[(1, 0, 0)]
+    q12 = fp_poly_mul(b1, fp_poly_inv(b2, p, m), p, m)
+    q34 = fp_poly_mul(b3, fp_poly_inv(b4, p, m), p, m)
+    qdiff = fp_poly_sub(q12, q34, p, m)
+    v_qdiff = poly_val_t(qdiff)
+    assert v_qdiff == 5, f"Expected odd quotient-difference valuation 5, got {v_qdiff}"
+    qdiff_str = "+".join(f"{c}t^{i}" for i, c in enumerate(qdiff) if c != 0)
+    print(
+        f"  [R4c] Strict Q_2(8) < T_2(8) in F_5[t]/(t^8): |E_1|={len(E1)}, "
+        f"all 15,500 pairwise diff vals = {sorted(diff_vals)} (E_1 in T_2(8)), "
+        f"witness (b(t^2-t^4)/b(0)) - (b(2t^2)/b(t^2)) = {qdiff_str} -> v_t={v_qdiff} ODD (E_1 not in Q_2(8))"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Control P3: Wild Characteristic p=2, Unconditional Supercritical f_3(z) = t^{-1}(z^7 + 1) over F_8((t))
 # ---------------------------------------------------------------------------
 
@@ -1034,15 +1379,261 @@ def run_p4_subhalf_f7_litmus():
     assert shell_slope_k4 > 0.25
 
 
+# ---------------------------------------------------------------------------
+# Control P5: Wild Characteristic p=2, Sub-Parseval & Sub-Half Nonlinear IFS over F_16((t))
+# ---------------------------------------------------------------------------
+
+def solve_f16_f5_branch(y, root, m):
+    """Exact Hensel/Newton lift of z^5 + t*z^3 + z^2 + z = t*y in F_16[t]/(t^m) with z(0) = root."""
+    rhs = [0] + y[:m - 1]
+    z = [root] + [0] * (m - 1)
+    steps = max(3, int(math.ceil(math.log2(max(2, m)))) + 2)
+    for _ in range(steps):
+        z2 = f16_poly_mul(z, z, m)
+        z3 = f16_poly_mul(z2, z, m)
+        z4 = f16_poly_mul(z2, z2, m)
+        z5 = f16_poly_mul(z4, z, m)
+        tz3 = [0] + z3[:m - 1]
+        tz2 = [0] + z2[:m - 1]
+        val = [z5[i] ^ tz3[i] ^ z2[i] ^ z[i] ^ rhs[i] for i in range(m)]
+        deriv = [z4[0] ^ 1] + [z4[i] ^ tz2[i] for i in range(1, m)]
+        corr = f16_poly_mul(val, f16_poly_inv(deriv, m), m)
+        z = [z[i] ^ corr[i] for i in range(m)]
+    # Exact verification: z^5 + t*z^3 + z^2 + z == t*y mod t^m
+    z2 = f16_poly_mul(z, z, m)
+    z3 = f16_poly_mul(z2, z, m)
+    z5 = f16_poly_mul(f16_poly_mul(z2, z2, m), z, m)
+    tz3 = [0] + z3[:m - 1]
+    assert [z5[i] ^ tz3[i] ^ z2[i] ^ z[i] for i in range(m)] == rhs, "Hensel lift verification failed for F_16((t))"
+    return z
+
+
+def run_p5_char2_f16_litmus():
+    print("\n=== CONTROL P5: WILD CHAR p=2, SUB-PARSEVAL & SUB-HALF NONLINEAR IFS OVER F_16((t)), f_5(z) = t^{-1}(z^5 + t z^3 + z^2 + z) ===")
+
+    # --- P5(a): Exact Algebraic & Hasse-Schmidt Invariants ---
+    # 1. Exact roots of z^5 + z^2 + z in F_16 = F_2[alpha]/(alpha^4 + alpha + 1)
+    roots = [z for z in range(16) if (f16_pow(z, 5) ^ f16_pow(z, 2) ^ z) == 0]
+    assert roots == [0, 2, 3, 4, 5], f"Expected roots {{0,a,a+1,a^2,a^2+1}}=[0,2,3,4,5], got {roots}"
+    deriv_vals = {r: 1 ^ f16_pow(r, 4) for r in roots}
+    assert all(v != 0 for v in deriv_vals.values()), "All 5 roots must be simple (1 + r^4 != 0)"
+    cube_vals = {r: f16_pow(deriv_vals[r], 3) for r in roots}
+    assert len(set(cube_vals.values())) == 5, "Values (1 + r^4)^3 must be pairwise distinct"
+    inv_cube_vals = {r: F16_INV[cube_vals[r]] for r in roots}
+
+    # 2. Exhaustive non-containment of R_5 and D_3 = {0, alpha, alpha^2} in any translate a + u*F_4
+    F4_sub = [x for x in range(16) if f16_pow(x, 4) == x]
+    assert len(F4_sub) == 4
+    D3 = [0, 2, 4]
+    for label_s, S_set in [("R_5", set(roots)), ("D_3", set(D3))]:
+        for a in range(16):
+            for u in range(1, 16):
+                aff = {a ^ F16_MUL[u][x] for x in F4_sub}
+                assert not S_set.issubset(aff), f"{label_s} unexpectedly contained in {a} + {u}*F_4"
+
+    # 3. Exact formal power-series Hensel lifting mod t^8 in (F_16[t]/(t^8))[y]/(y^4)
+    M_T = 8
+    R_ZERO = [0] * M_T
+    R_ONE = [1] + [0] * (M_T - 1)
+    R_T = [0, 1] + [0] * (M_T - 2)
+
+    def r_add(a, b):
+        return [a[i] ^ b[i] for i in range(M_T)]
+
+    def r_mul(a, b):
+        return f16_poly_mul(a, b, M_T)
+
+    def r_inv(a):
+        return f16_poly_inv(a, M_T)
+
+    def ry_add(P, Q, deg=4):
+        return [r_add(P[i], Q[i]) for i in range(deg)]
+
+    def ry_mul(P, Q, deg=4):
+        out = [R_ZERO[:] for _ in range(deg)]
+        for i in range(deg):
+            for j in range(deg - i):
+                out[i + j] = r_add(out[i + j], r_mul(P[i], Q[j]))
+        return out
+
+    def ry_inv(P, deg=4):
+        inv0 = r_inv(P[0])
+        res = [inv0] + [R_ZERO[:] for _ in range(deg - 1)]
+        for k in range(1, deg):
+            s = R_ZERO[:]
+            for i in range(1, k + 1):
+                s = r_add(s, r_mul(P[i], res[k - i]))
+            res[k] = r_mul(inv0, s)
+        return res
+
+    def solve_f5_series(Y_ser, root, deg=4):
+        rhs = [r_mul(R_T, Y_ser[k]) for k in range(deg)]
+        z0 = [root] + [0] * (M_T - 1)
+        for _ in range(5):
+            z2 = r_mul(z0, z0)
+            z3 = r_mul(z2, z0)
+            z4 = r_mul(z2, z2)
+            z5 = r_mul(z4, z0)
+            val = r_add(r_add(z5, r_mul(R_T, z3)), r_add(r_add(z2, z0), rhs[0]))
+            deriv = r_add(r_add(z4, r_mul(R_T, z2)), R_ONE)
+            z0 = r_add(z0, r_mul(val, r_inv(deriv)))
+        Z = [z0] + [R_ZERO[:] for _ in range(deg - 1)]
+        R_T_ser = [R_T[:]] + [R_ZERO[:] for _ in range(deg - 1)]
+        R_ONE_ser = [R_ONE[:]] + [R_ZERO[:] for _ in range(deg - 1)]
+        for _ in range(5):
+            Z2 = ry_mul(Z, Z, deg)
+            Z3 = ry_mul(Z2, Z, deg)
+            Z4 = ry_mul(Z2, Z2, deg)
+            Z5 = ry_mul(Z4, Z, deg)
+            val = ry_add(ry_add(Z5, ry_mul(R_T_ser, Z3, deg), deg), ry_add(ry_add(Z2, Z, deg), rhs, deg), deg)
+            deriv = ry_add(ry_add(Z4, ry_mul(R_T_ser, Z2, deg), deg), R_ONE_ser, deg)
+            Z = ry_add(Z, ry_mul(val, ry_inv(deriv, deg), deg), deg)
+        Z2 = ry_mul(Z, Z, deg)
+        Z3 = ry_mul(Z2, Z, deg)
+        Z5 = ry_mul(ry_mul(Z2, Z2, deg), Z, deg)
+        lhs = ry_add(ry_add(Z5, ry_mul(R_T_ser, Z3, deg), deg), ry_add(Z2, Z, deg), deg)
+        assert lhs == rhs, "Formal series Hensel verification failed for P5"
+        return Z
+
+    def poly_val(a):
+        for i, c in enumerate(a):
+            if c != 0:
+                return i
+        return None
+
+    Y_id = [R_ZERO[:], R_ONE[:], R_ZERO[:], R_ZERO[:]]
+    phi1 = {}
+    nt1 = {}
+    for r in roots:
+        phi = solve_f5_series(Y_id, r, 4)
+        phi1[r] = phi
+        assert phi[1][0] == 0 and phi[1][1] != 0
+        nt = r_mul(phi[3][1:] + [0], r_inv(phi[1][1:] + [0]))[:M_T - 1]
+        nt1[r] = nt
+        assert nt[:4] == [0, 0, 0, inv_cube_vals[r]], f"Depth-1 N_tilde mismatch at r={r}: {nt[:4]}"
+
+    d1_pair_vals = set()
+    d1_pairs_checked = 0
+    for r1 in roots:
+        for r2 in roots:
+            if r1 != r2:
+                diff = [nt1[r1][i] ^ nt1[r2][i] for i in range(M_T - 1)]
+                d1_pair_vals.add(poly_val(diff))
+                d1_pairs_checked += 1
+    assert d1_pairs_checked == 20 and d1_pair_vals == {3}
+
+    d2_pair_vals = set()
+    d2_pairs_checked = 0
+    for r1 in roots:
+        nt2_map = {}
+        for r2 in roots:
+            phi21 = solve_f5_series(phi1[r1], r2, 4)
+            assert phi21[1][0] == 0 and phi21[1][1] == 0 and phi21[1][2] != 0
+            nt2_map[r2] = r_mul(phi21[3][2:] + [0, 0], r_inv(phi21[1][2:] + [0, 0]))[:M_T - 2]
+        for r2 in roots:
+            for r2p in roots:
+                if r2 != r2p:
+                    diff = [nt2_map[r2][i] ^ nt2_map[r2p][i] for i in range(M_T - 2)]
+                    d2_pair_vals.add(poly_val(diff))
+                    d2_pairs_checked += 1
+    assert d2_pairs_checked == 100 and d2_pair_vals == {5}
+
+    print(
+        f"  [P5-Alg] R_5={roots} (5 simple roots, 1+r^4={deriv_vals}); "
+        f"(1+r^4)^3={cube_vals} (all 5 distinct); (1+r^4)^-3={inv_cube_vals}"
+    )
+    print(
+        f"  [P5-HS] Exact mod t^8: N_tilde(phi_r)(0) == (1+r^4)^-3 t^3 mod t^4; "
+        f"all {d1_pairs_checked} depth-1 pairs have v_t = {d1_pair_vals} (ODD); "
+        f"all {d2_pairs_checked} depth-2 (phi_{{r2}} o phi_{{r1}}) pairs have v_t = {d2_pair_vals} (ODD); "
+        f"R_5 & D_3 escape all 240 translates a+u*F_4"
+    )
+
+    # --- P5a & P5b: Exact Full Multidimensional FFT Decay Checks ---
+    def run_f16_sub_ifs(tag, branch_roots, m_list, max_bound, min_slope):
+        b = len(branch_roots)
+        dim_h = math.log(b) / math.log(16)
+        print(f"\n=== CONTROL {tag}: WILD CHAR p=2 F_16((t)), {b}-branch {branch_roots}, dim_H = log_16({b}) = {dim_h:.6f} ===")
+        scales = []
+        max_vals = []
+        tv_vals = []
+        for m in m_list:
+            pts = [[0] * m]
+            for _ in range(m):
+                pts = [solve_f16_f5_branch(y, r, m) for y in pts for r in branch_roots]
+            if m == 4:
+                pts2 = [[1] + [0] * (m - 1)]
+                for _ in range(m):
+                    pts2 = [solve_f16_f5_branch(y, r, m) for y in pts2 for r in branch_roots]
+                assert sorted(pts) == sorted(pts2), f"Seed independence failed for {tag}!"
+
+            vec = np.zeros(1 << (4 * m), dtype=np.float64)
+            for z in pts:
+                idx = 0
+                for k, c in enumerate(z):
+                    idx |= c << (4 * k)
+                vec[idx] += 1.0
+            vec /= len(pts)
+            n_sup = int(np.sum(vec > 0))
+            assert n_sup == b ** m
+
+            digit_counts = np.zeros(16, dtype=np.float64)
+            for z in pts:
+                digit_counts[z[m - 1]] += 1.0
+            tv_digit = 0.5 * float(np.sum(np.abs(digit_counts / len(pts) - 1.0 / 16.0)))
+            tv_vals.append(tv_digit)
+
+            # Exact multidimensional FFT over (F_16^m, +) = (F_2^{4m}, +) via exact WHT
+            wht = np.abs(wht_f2(vec))
+            max_shell = float(np.max(wht[1 << (4 * (m - 1)):]))
+
+            # Cross-check exact equivalence with np.fft.fftn on (2,)*(4*m) at m=3
+            if m == 3:
+                arr = np.zeros([2] * (4 * m), dtype=np.float64)
+                for z in pts:
+                    bits = []
+                    for c in z:
+                        bits.extend([c & 1, (c >> 1) & 1, (c >> 2) & 1, (c >> 3) & 1])
+                    arr[tuple(bits)] += 1.0
+                arr /= len(pts)
+                fft = np.abs(np.fft.fftn(arr))
+                mask = np.ones((2, 2, 2, 2), dtype=bool)
+                mask[0, 0, 0, 0] = False
+                max_fft = float(np.max(fft[..., mask]))
+                assert abs(max_shell - max_fft) < 1e-12, f"WHT vs FFT mismatch: {max_shell} vs {max_fft}"
+
+            scales.append(m * math.log(16))
+            max_vals.append(max_shell)
+            print(
+                f"  m={m} (|xi|_t = 16^{m} = {16**m:7d}): support={n_sup:4d} ({b}^{m}), "
+                f"max|mu_hat|={max_shell:.6f}, top-digit TV={tv_digit:.6f}"
+            )
+        slope = fit_decay_slope(scales, max_vals)
+        print(
+            f"  [{tag}] Seed-independence verified at m=4; WHT==fftn verified at m=3; "
+            f"empirical log-log decay exponent delta_hat = {slope:.5f}"
+        )
+        # Strict shell-maxima and top-digit TV decay
+        for i in range(len(max_vals) - 1):
+            assert max_vals[i] > max_vals[i + 1], f"{tag} shell maxima did not strictly decay: {max_vals}"
+            assert tv_vals[i] > tv_vals[i + 1], f"{tag} top-digit TV did not strictly decay: {tv_vals}"
+        assert max_vals[-1] < max_bound and slope > min_slope
+
+    run_f16_sub_ifs("P5a", roots, [2, 3, 4, 5], max_bound=0.08, min_slope=0.18)
+    run_f16_sub_ifs("P5b", D3, [2, 3, 4, 5], max_bound=0.40, min_slope=0.08)
+
+
 def main():
     t0 = time.time()
     run_ring_flattening_litmus()
     run_subhalf_flattening_litmus()
     run_twisted_subring_litmus()
+    run_nonmonomial_subring_and_qt_litmus()
     run_p1_f5_litmus()
     run_p2_char2_f4_litmus()
     run_p3_char2_f8_litmus()
     run_p4_subhalf_f7_litmus()
+    run_p5_char2_f16_litmus()
     run_drinfeld_obstructions()
     print(f"\nALL_CHARP_DUAL_LITMUS_CHECKS_PASSED in {time.time() - t0:.2f}s")
 

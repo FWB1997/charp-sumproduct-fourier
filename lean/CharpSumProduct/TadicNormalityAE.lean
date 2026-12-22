@@ -1,9 +1,11 @@
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.FieldTheory.Finite.Trace
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Real
+module
+
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.FieldTheory.Finite.Trace
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Real
 
 /-!
 # End-to-End $\mu$-a.e. $t$-Adic Normality on $\mathbb{F}_q[[t]] \cong (\mathbb{N} \to F)$
@@ -30,6 +32,8 @@ shift space):
    - Flagship Corollary 1.12 (`tadic_normal_all_cylinders_ae`): $\mu$-a.e. $t$-adic normality
      simultaneously across all cylinder lengths `n : ℕ` and all digit blocks `a : Fin n → F`.
 -/
+
+@[expose] public section
 
 namespace CharpSumProduct.TadicNormalityAE
 

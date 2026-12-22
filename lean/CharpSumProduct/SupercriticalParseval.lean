@@ -1,16 +1,16 @@
-import CharpSumProduct.TruncPolyRing
-import CharpSumProduct.FiniteRingHarmonic
+module
+
+public import CharpSumProduct.TruncPolyRing
+public import CharpSumProduct.FiniteRingHarmonic
 
 /-!
 # Elementary Supercritical Parseval `L²`-Flattening & Twisted Subring Sharpness Family
 
 This module proves unconditionally (with ZERO external axioms):
 
-1. **Ring Equivalence Bridge (`truncPolyEquiv`) & Canonical Residue Character**:
-   * `truncPolyEquiv`: explicit coordinate-preserving ring isomorphism
-     `CharpSumProduct.TruncPoly F m ≃+* CharpSumProduct.FiniteRingHarmonic.TruncPoly F m`.
+1. **Canonical Residue Character on `CharpSumProduct.TruncPoly F m`**:
    * `residueChar`, `residueChar_apply_exp`, `residueChar_nondegenerate`, and
-     `parseval_truncPoly_ring`.
+     `parseval_truncPoly_ring` (directly on the single unified `TruncPoly F m`).
 
 2. **Exact Quotient-Projection Fourier Identity**:
    * `mulShift`: shift-by-`t^r` embedding `TruncPoly F k → TruncPoly F m` (`r + k = m`).
@@ -36,6 +36,8 @@ This module proves unconditionally (with ZERO external axioms):
      and `twistedSharpModule_uniform_zero_flattening`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 open Finset
 
@@ -43,63 +45,18 @@ namespace CharpSumProduct
 
 open FiniteRingHarmonic (IsNondegenerateChar ringDFT addConv negMeasure unitMulPush
   unitMulConv asymStep l2NormSq parseval_finite_ring dft_addConv dft_mulPush dft_unitMulConv
-  isNondegenerateChar_of_kernel isNondegenerateChar_iff_kernel star_addChar_eq_neg
-  l2NormSq_nonneg)
+  star_addChar_eq_neg l2NormSq_nonneg)
 
-/-! ## Section 1: Ring Equivalence Bridge and Canonical Residue Character -/
+/-! ## Section 1: Canonical Residue Character on `TruncPoly F m` -/
 
-section RingEquivBridge
+section CanonicalResidueChar
 
-/-- Explicit coordinate-preserving ring equivalence between `CharpSumProduct.TruncPoly F m`
-and `CharpSumProduct.FiniteRingHarmonic.TruncPoly F m`. -/
-noncomputable def truncPolyEquiv (F : Type*) [CommRing F] (m : ℕ) :
-    TruncPoly F m ≃+* FiniteRingHarmonic.TruncPoly F m where
-  toFun a := ⟨a.coeff⟩
-  invFun a := ⟨a.coeff⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' a b := by
-    ext k
-    change (a * b).coeff k = ((⟨a.coeff⟩ : FiniteRingHarmonic.TruncPoly F m) * ⟨b.coeff⟩).coeff k
-    rw [TruncPoly.mul_coeff, FiniteRingHarmonic.TruncPoly.truncPoly_mul_coeff]
-    have hprod :
-        (∑ i : Fin m, ∑ j : Fin m,
-            if i.1 + j.1 = k.1 then a.coeff i * b.coeff j else 0) =
-          ∑ p ∈ Finset.univ.filter (fun p : Fin m × Fin m => p.1.1 + p.2.1 = k.1),
-            a.coeff p.1 * b.coeff p.2 := by
-      rw [Finset.sum_filter, Fintype.sum_prod_type]
-    rw [hprod]
-    refine Finset.sum_bij (fun p _ => (p.1.1, p.2.1)) ?_ ?_ ?_ ?_
-    · intro p hp
-      exact Finset.mem_antidiagonal.mpr (Finset.mem_filter.mp hp).2
-    · intro p₁ _ p₂ _ h
-      exact Prod.ext (Fin.ext (congrArg Prod.fst h)) (Fin.ext (congrArg Prod.snd h))
-    · intro x hx
-      have hxsum : x.1 + x.2 = k.1 := Finset.mem_antidiagonal.mp hx
-      have h1 : x.1 < m := lt_of_le_of_lt (by omega) k.2
-      have h2 : x.2 < m := lt_of_le_of_lt (by omega) k.2
-      refine ⟨(⟨x.1, h1⟩, ⟨x.2, h2⟩), ?_, rfl⟩
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxsum⟩
-    · intro p _
-      simp [p.1.2, p.2.2]
-
-@[simp] lemma truncPolyEquiv_coeff {F : Type*} [CommRing F] {m : ℕ}
-    (a : TruncPoly F m) (k : Fin m) :
-    (truncPolyEquiv F m a).coeff k = a.coeff k := rfl
-
-@[simp] lemma truncPolyEquiv_symm_coeff {F : Type*} [CommRing F] {m : ℕ}
-    (a : FiniteRingHarmonic.TruncPoly F m) (k : Fin m) :
-    ((truncPolyEquiv F m).symm a).coeff k = a.coeff k := rfl
-
-/-- Canonical residue additive character on `CharpSumProduct.TruncPoly F m`, transferred
-from `FiniteRingHarmonic.TruncPoly.truncPolyResidueChar` along `truncPolyEquiv`. -/
+/-- Canonical residue additive character on `CharpSumProduct.TruncPoly F m`. -/
 noncomputable def residueChar
     (F : Type*) {p : ℕ} [Field F] [Fintype F] [CharP F p] [Fact p.Prime]
     [Algebra (ZMod p) F] (m : ℕ) (hm : 0 < m) :
     AddChar (TruncPoly F m) ℂ :=
-  (FiniteRingHarmonic.TruncPoly.truncPolyResidueChar F m hm).compAddMonoidHom
-    (truncPolyEquiv F m).toAddMonoidHom
+  FiniteRingHarmonic.truncPolyResidueChar F m hm
 
 lemma residueChar_apply
     (F : Type*) {p : ℕ} [Field F] [Fintype F] [CharP F p] [Fact p.Prime]
@@ -114,36 +71,24 @@ theorem residueChar_apply_exp
     residueChar F m hm a =
       Complex.exp (2 * Real.pi * Complex.I *
         ((Algebra.trace (ZMod p) F (a.coeff ⟨m - 1, by omega⟩)).val : ℂ) / (p : ℂ)) :=
-  FiniteRingHarmonic.TruncPoly.truncPolyResidueChar_apply_exp F m hm (truncPolyEquiv F m a)
+  FiniteRingHarmonic.truncPolyResidueChar_apply_exp F m hm a
 
 /-- Non-degeneracy of the canonical residue character on `CharpSumProduct.TruncPoly F m`. -/
 theorem residueChar_nondegenerate
     (F : Type*) {p : ℕ} [Field F] [Fintype F] [DecidableEq F] [CharP F p] [Fact p.Prime]
     [Algebra (ZMod p) F] (m : ℕ) (hm : 0 < m) :
-    IsNondegenerateChar (residueChar F m hm) := by
-  have hnd := FiniteRingHarmonic.TruncPoly.truncPoly_residueChar_nondegenerate F m hm
-  have hker := (isNondegenerateChar_iff_kernel.mp hnd).2
-  apply isNondegenerateChar_of_kernel
-  · intro x
-    exact hnd.1 (truncPolyEquiv F m x)
-  · intro x hx
-    have h0 : truncPolyEquiv F m x = 0 := by
-      apply hker
-      intro y
-      have hy := hx ((truncPolyEquiv F m).symm y)
-      simpa [residueChar, map_mul] using hy
-    exact (truncPolyEquiv F m).injective (by simpa using h0)
+    IsNondegenerateChar (residueChar F m hm) :=
+  FiniteRingHarmonic.truncPoly_residueChar_nondegenerate F m hm
 
 /-- Parseval's identity on `CharpSumProduct.TruncPoly F m` for `residueChar`. -/
 theorem parseval_truncPoly_ring
     (F : Type*) {p : ℕ} [Field F] [Fintype F] [DecidableEq F] [CharP F p] [Fact p.Prime]
     [Algebra (ZMod p) F] (m : ℕ) (hm : 0 < m) (f : TruncPoly F m → ℂ) :
     ∑ ξ : TruncPoly F m, ‖ringDFT (residueChar F m hm) f ξ‖ ^ 2 =
-      ((Fintype.card F ^ m : ℕ) : ℝ) * ∑ x : TruncPoly F m, ‖f x‖ ^ 2 := by
-  have h := parseval_finite_ring (residueChar_nondegenerate F m hm) f
-  rwa [TruncPoly.card_truncPoly] at h
+      ((Fintype.card F ^ m : ℕ) : ℝ) * ∑ x : TruncPoly F m, ‖f x‖ ^ 2 :=
+  FiniteRingHarmonic.parseval_truncPoly F m hm f
 
-end RingEquivBridge
+end CanonicalResidueChar
 
 /-! ## Section 2: Shift Embedding, Pushforwards, and Exact Quotient DFT Identity -/
 

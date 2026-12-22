@@ -1,10 +1,15 @@
-import CharpSumProduct.DirectSumFiber
-import CharpSumProduct.HasseSchmidtCocycle
-import CharpSumProduct.FiniteRingHarmonic
-import CharpSumProduct.TruncPolyRing
-import CharpSumProduct.SupercriticalParseval
-import CharpSumProduct.SubHalfEngine
-import CharpSumProduct.TadicNormalityAE
+module
+
+public import CharpSumProduct.DirectSumFiber
+public import CharpSumProduct.HasseSchmidtCocycle
+public import CharpSumProduct.TruncPolyRing
+public import CharpSumProduct.FiniteRingHarmonic
+public import CharpSumProduct.SupercriticalParseval
+public import CharpSumProduct.Kneser
+public import CharpSumProduct.Mann
+public import CharpSumProduct.SubHalfEngine
+public import CharpSumProduct.SubHalfConcrete
+public import CharpSumProduct.TadicNormalityAE
 
 /-!
 # Positive-Characteristic Discretized Sum-Product, $L^2$-Flattening, and Nonlinear Fourier Decay
@@ -13,10 +18,10 @@ Root module for the Lean 4.36.0 formalization accompanying
 *Discretized Sum-Product Beyond the Parseval Threshold, Positive-Characteristic $L^2$-Flattening,
 and Nonlinear Fourier Decay over $\mathbb{F}_q((t))$*.
 
-All 7 submodules compile cleanly with `autoImplicit = false`, `relaxedAutoImplicit = false`,
-zero `sorry`s, and zero custom axioms. Below we execute `#print axioms` across all flagship
-exported theorems to certify that every single result depends strictly on Lean's standard axioms
-`[propext, Classical.choice, Quot.sound]`.
+All 10 submodules compile cleanly under the Lean 4.36 module system with `autoImplicit = false`,
+`relaxedAutoImplicit = false`, zero `sorry`s, zero warnings, and zero custom axioms. Below we
+execute `#print axioms` across all flagship exported theorems to certify that every single result
+depends strictly on Lean's standard axioms `[propext, Classical.choice, Quot.sound]`.
 -/
 
 -- 1. DirectSumFiber.lean: Constant-1 direct-sum fiber & zero-divisor density preservation
@@ -60,8 +65,8 @@ exported theorems to certify that every single result depends strictly on Lean's
 #print axioms CharpSumProduct.FiniteRingHarmonic.multilinear_expSum_power_decay
 #print axioms CharpSumProduct.FiniteRingHarmonic.multilinear_expSum_power_decay_from_gain
 #print axioms CharpSumProduct.FiniteRingHarmonic.biMultiExpSum_power_decay
-#print axioms CharpSumProduct.FiniteRingHarmonic.TruncPoly.truncPoly_residueChar_nondegenerate
-#print axioms CharpSumProduct.FiniteRingHarmonic.TruncPoly.parseval_truncPoly
+#print axioms CharpSumProduct.FiniteRingHarmonic.truncPoly_residueChar_nondegenerate
+#print axioms CharpSumProduct.FiniteRingHarmonic.parseval_truncPoly
 
 -- 4. TruncPolyRing.lean: Concrete F[[t]]/(t^m), filtration slices, tree branching & untwisted sharpness
 #print axioms CharpSumProduct.TruncPoly.card_truncPoly
@@ -93,7 +98,17 @@ exported theorems to certify that every single result depends strictly on Lean's
 #print axioms CharpSumProduct.twistedSubring_add_twistedSharpModule_finrank
 #print axioms CharpSumProduct.twistedSharpModule_uniform_zero_flattening
 
--- 6. SubHalfEngine.lean: Sub-half product-of-differences submodularity, Kneser-Schnirelmann & graded slices
+-- 6. Kneser.lean: Unconditional Kneser's Addition Theorem (1955) via DeVos (2013)
+#print axioms CharpSumProduct.Kneser.kneser_addition_theorem
+#print axioms CharpSumProduct.Kneser.finiteCyclicKneser_proved
+
+-- 7. Mann.lean: Unconditional Mann's Theorem (1942) on finite scales via Dyson (1945)
+#print axioms CharpSumProduct.Mann.dyson_mann_finite_scale
+#print axioms CharpSumProduct.Mann.mann_finite_scale_theorem
+#print axioms CharpSumProduct.Mann.mann_iterated_density
+#print axioms CharpSumProduct.Mann.mann_iterated_covering
+
+-- 8. SubHalfEngine.lean: Sub-half product-of-differences submodularity, unconditional Kneser-Mann & graded slices
 #print axioms CharpSumProduct.submodularity_mul_prod_finrank
 #print axioms CharpSumProduct.submodularity_mul_list_prod_finrank
 #print axioms CharpSumProduct.submodularity_mul_prod_uniform_bound
@@ -102,10 +117,12 @@ exported theorems to certify that every single result depends strictly on Lean's
 #print axioms CharpSumProduct.homogeneous_coset_descent_to_twisted_tree
 #print axioms CharpSumProduct.cyclic_full_to_contiguous_interval
 #print axioms CharpSumProduct.coarse_block_schnirelmann_density
+#print axioms CharpSumProduct.coarse_block_schnirelmann_density_with_error
 #print axioms CharpSumProduct.schnirelmann_sumset_density
 #print axioms CharpSumProduct.schnirelmann_double_covers_of_half
 #print axioms CharpSumProduct.schnirelmann_basis_covering
 #print axioms CharpSumProduct.coarse_block_cover_of_schnirelmann
+#print axioms CharpSumProduct.coarse_block_cover_of_mann
 #print axioms CharpSumProduct.coarse_grained_lift_to_full_interval
 #print axioms CharpSumProduct.kneser_iterated_mod_covering
 #print axioms CharpSumProduct.kneser_mann_interval_lift
@@ -115,7 +132,23 @@ exported theorems to certify that every single result depends strictly on Lean's
 #print axioms CharpSumProduct.graded_slice_basis_contradiction
 #print axioms CharpSumProduct.truncPoly_nsmul_char_eq_zero
 
--- 7. TadicNormalityAE.lean: End-to-end measure-theoretic Corollary 1.12 (almost-everywhere t-adic normality)
+-- 9. SubHalfConcrete.lean: Concrete TruncPoly F m Theorem 1.5 wiring & end-to-end Steps 1-2-3 assembly
+#print axioms CharpSumProduct.finrank_add_mul_inv_eq
+#print axioms CharpSumProduct.quotient_set_submodularity
+#print axioms CharpSumProduct.quotient_set_submodularity_list_prod
+#print axioms CharpSumProduct.isQuotientTwistedTree_unit_mul_iff
+#print axioms CharpSumProduct.isQuotientTwistedTree_imp_unitInvariant
+#print axioms CharpSumProduct.concrete_truncPoly_ratio_descent_tree
+#print axioms CharpSumProduct.concrete_truncPoly_ratio_descent_basis
+#print axioms CharpSumProduct.concrete_truncPoly_ratio_descent
+#print axioms CharpSumProduct.concrete_quotient_pureProd_dim_bound
+#print axioms CharpSumProduct.concrete_quotient_pureProd_dim_bound_of_diff
+#print axioms CharpSumProduct.grassmann_unit_rescale_subspace_growth
+#print axioms CharpSumProduct.step1_pfr_double_subspace_to_growth
+#print axioms CharpSumProduct.step1_pfr_to_quotient_submodularity
+#print axioms CharpSumProduct.theorem1_5_subhalf_steps123_assembly
+
+-- 10. TadicNormalityAE.lean: End-to-end measure-theoretic Corollary 1.13 (almost-everywhere t-adic normality)
 #print axioms CharpSumProduct.TadicNormalityAE.tadicChar_tShift_iterate
 #print axioms CharpSumProduct.TadicNormalityAE.freqNorm_shiftFreq_sub
 #print axioms CharpSumProduct.TadicNormalityAE.cylinder_fourier_expansion

@@ -1,6 +1,8 @@
-import CharpSumProduct.DirectSumFiber
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import CharpSumProduct.DirectSumFiber
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Concrete Truncated Power Series Ring `F[[t]]/(t^m)` and Filtration Engine
@@ -27,6 +29,8 @@ and slice-dimension machinery:
    `sharpModule_unit_mul_eq`, `sharpSubring_finrank`, `sharpModule_finrank`,
    and `sharpSubring_add_sharpModule_finrank`.
 -/
+
+@[expose] public section
 
 namespace CharpSumProduct
 

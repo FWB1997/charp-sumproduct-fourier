@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.FieldTheory.Finite.Trace
-import Mathlib.Algebra.Polynomial.Coeff
+module
+
+public import CharpSumProduct.TruncPolyRing
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.FieldTheory.Finite.Trace
 
 /-!
 # Finite Commutative Ring Harmonic Analysis, Ultrametric Frostman Preservation,
@@ -33,13 +35,15 @@ to the truncated polynomial ring `TruncPoly F m ≅ 𝔽_q[t] / (t^m)`.
    * `multilinear_expSum_power_decay`, `iterAsymStep_flattening_threshold`,
      `multilinear_expSum_power_decay_from_gain`, `biMultiExpSum_power_decay`.
 
-4. **Truncated Polynomial Ring `𝔽_q[t] / (t^m)` & Canonical Residue Character**:
-   * `TruncPoly F m` with `CommRing`, `Fintype`, `DecidableEq`, `card_truncPoly`,
-     explicit Cauchy-product formula `truncPoly_mul_coeff`, and truncation ideals `truncPolyIdeal`.
+4. **Canonical Residue Character & Parseval on `CharpSumProduct.TruncPoly F m`**:
+   * `topCoeffAddHom` and truncation ideals `truncPolyIdeal` directly on
+     `CharpSumProduct.TruncPoly F m`.
    * `truncPolyResidueChar F m hm` with explicit exponential formula
-     `truncPolyResidueChar_apply_exp` and non-degeneracy proof
-     `truncPoly_residueChar_nondegenerate`.
+     `truncPolyResidueChar_apply_exp`, non-degeneracy proof
+     `truncPoly_residueChar_nondegenerate`, and `parseval_truncPoly`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Finset
@@ -1367,200 +1371,7 @@ theorem biMultiExpSum_power_decay
 
 end TerminalPlancherelAndDecay
 
-section TruncatedPolynomialRing
-
-/-- The concrete truncated polynomial ring `F[t] / (t^m)`, represented by its coefficient
-vector `Fin m → F`. -/
-@[ext]
-structure TruncPoly (F : Type*) (m : ℕ) where
-  coeff : Fin m → F
-
-namespace TruncPoly
-
-/-- Equivalence between `TruncPoly F m` and coefficient vectors `Fin m → F`. -/
-def coeffEquiv (F : Type*) (m : ℕ) : TruncPoly F m ≃ (Fin m → F) where
-  toFun := TruncPoly.coeff
-  invFun := TruncPoly.mk
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance instFintype {F : Type*} {m : ℕ} [Fintype F] : Fintype (TruncPoly F m) :=
-  Fintype.ofEquiv (Fin m → F) (coeffEquiv F m).symm
-
-instance instDecidableEq {F : Type*} {m : ℕ} [DecidableEq F] : DecidableEq (TruncPoly F m) :=
-  (coeffEquiv F m).decidableEq
-
-/-- Cardinality of `TruncPoly F m` is `|F|^m`. -/
-theorem card_truncPoly (F : Type*) (m : ℕ) [Fintype F] :
-    Fintype.card (TruncPoly F m) = Fintype.card F ^ m := by
-  rw [Fintype.card_congr (coeffEquiv F m), Fintype.card_fun, Fintype.card_fin]
-
-section CommRingStructure
-
-variable {F : Type*} [CommRing F] {m : ℕ}
-
-/-- Lift a truncated polynomial to `Polynomial F` of degree `< m`. -/
-noncomputable def toPoly (a : TruncPoly F m) : Polynomial F :=
-  ∑ i : Fin m, Polynomial.monomial i.val (a.coeff i)
-
-/-- Truncate a polynomial in `Polynomial F` modulo `X^m`. -/
-def ofPoly (p : Polynomial F) : TruncPoly F m :=
-  ⟨fun i => p.coeff i.val⟩
-
-lemma toPoly_coeff (a : TruncPoly F m) (n : ℕ) :
-    (toPoly a).coeff n = if h : n < m then a.coeff ⟨n, h⟩ else 0 := by
-  unfold toPoly
-  rw [← Polynomial.lcoeff_apply, map_sum]
-  simp only [Polynomial.lcoeff_apply, Polynomial.coeff_monomial]
-  split_ifs with h
-  · rw [Finset.sum_eq_single ⟨n, h⟩]
-    · simp
-    · intro i _ hi
-      have hne : i.val ≠ n := fun heq => hi (Fin.ext heq)
-      simp [hne]
-    · intro hmem
-      exact absurd (Finset.mem_univ _) hmem
-  · refine Finset.sum_eq_zero fun i _ => ?_
-    have hne : i.val ≠ n := fun heq => h (heq ▸ i.isLt)
-    simp [hne]
-
-@[simp]
-lemma toPoly_coeff_fin (a : TruncPoly F m) (i : Fin m) :
-    (toPoly a).coeff i.val = a.coeff i := by
-  simp [toPoly_coeff, i.isLt]
-
-@[simp]
-lemma ofPoly_toPoly (a : TruncPoly F m) : ofPoly (toPoly a) = a := by
-  ext i
-  simp [ofPoly]
-
-lemma ofPoly_mul_congr_left {p₁ p₂ q : Polynomial F}
-    (h : ∀ i : Fin m, p₁.coeff i.val = p₂.coeff i.val) :
-    (ofPoly (p₁ * q) : TruncPoly F m) = ofPoly (p₂ * q) := by
-  ext k
-  simp only [ofPoly, Polynomial.coeff_mul]
-  refine Finset.sum_congr rfl fun x hx => ?_
-  have h1 : x.1 < m :=
-    lt_of_le_of_lt (Finset.mem_antidiagonal.mp hx ▸ Nat.le_add_right x.1 x.2) k.isLt
-  rw [h ⟨x.1, h1⟩]
-
-lemma ofPoly_mul_congr_right {p q₁ q₂ : Polynomial F}
-    (h : ∀ i : Fin m, q₁.coeff i.val = q₂.coeff i.val) :
-    (ofPoly (p * q₁) : TruncPoly F m) = ofPoly (p * q₂) := by
-  rw [mul_comm p q₁, mul_comm p q₂]
-  exact ofPoly_mul_congr_left h
-
-lemma ofPoly_mul_toPoly_ofPoly_left (p q : Polynomial F) :
-    (ofPoly (toPoly (ofPoly p : TruncPoly F m) * q) : TruncPoly F m) = ofPoly (p * q) :=
-  ofPoly_mul_congr_left fun i => by simp [ofPoly]
-
-lemma ofPoly_mul_toPoly_ofPoly_right (p q : Polynomial F) :
-    (ofPoly (p * toPoly (ofPoly q : TruncPoly F m)) : TruncPoly F m) = ofPoly (p * q) :=
-  ofPoly_mul_congr_right fun i => by simp [ofPoly]
-
-instance instZero : Zero (TruncPoly F m) := ⟨⟨fun _ => 0⟩⟩
-instance instOne : One (TruncPoly F m) := ⟨⟨fun i => if i.val = 0 then 1 else 0⟩⟩
-instance instAdd : Add (TruncPoly F m) := ⟨fun a b => ⟨fun i => a.coeff i + b.coeff i⟩⟩
-instance instNeg : Neg (TruncPoly F m) := ⟨fun a => ⟨fun i => -a.coeff i⟩⟩
-instance instSub : Sub (TruncPoly F m) := ⟨fun a b => ⟨fun i => a.coeff i - b.coeff i⟩⟩
-noncomputable instance instMul : Mul (TruncPoly F m) := ⟨fun a b => ofPoly (toPoly a * toPoly b)⟩
-
-@[simp] lemma zero_coeff (i : Fin m) : (0 : TruncPoly F m).coeff i = 0 := rfl
-@[simp] lemma add_coeff (a b : TruncPoly F m) (i : Fin m) :
-    (a + b).coeff i = a.coeff i + b.coeff i := rfl
-@[simp] lemma neg_coeff (a : TruncPoly F m) (i : Fin m) : (-a).coeff i = -a.coeff i := rfl
-@[simp] lemma sub_coeff (a b : TruncPoly F m) (i : Fin m) :
-    (a - b).coeff i = a.coeff i - b.coeff i := rfl
-lemma mul_def (a b : TruncPoly F m) : a * b = ofPoly (toPoly a * toPoly b) := rfl
-lemma one_def : (1 : TruncPoly F m) = ofPoly 1 := by
-  ext i
-  change (if i.val = 0 then (1 : F) else 0) = (1 : Polynomial F).coeff i.val
-  simp [Polynomial.coeff_one]
-
-lemma toPoly_zero : toPoly (0 : TruncPoly F m) = 0 := by
-  ext n
-  simp [toPoly_coeff]
-
-lemma toPoly_add (a b : TruncPoly F m) : toPoly (a + b) = toPoly a + toPoly b := by
-  ext n
-  simp only [Polynomial.coeff_add, toPoly_coeff, add_coeff]
-  split_ifs <;> simp
-
-lemma ofPoly_add (p q : Polynomial F) :
-    (ofPoly (p + q) : TruncPoly F m) = ofPoly p + ofPoly q := by
-  ext i
-  simp [ofPoly]
-
-lemma ofPoly_zero : (ofPoly 0 : TruncPoly F m) = 0 := by
-  ext i
-  simp [ofPoly]
-
-noncomputable instance instCommRing : CommRing (TruncPoly F m) where
-  add := (· + ·)
-  zero := 0
-  neg := Neg.neg
-  sub := (· - ·)
-  mul := (· * ·)
-  one := 1
-  nsmul := nsmulRec
-  zsmul := zsmulRec
-  npow := npowRec
-  add_assoc a b c := by ext i; simp [add_assoc]
-  zero_add a := by ext i; simp
-  add_zero a := by ext i; simp
-  add_comm a b := by ext i; simp [add_comm]
-  neg_add_cancel a := by ext i; simp
-  sub_eq_add_neg a b := by ext i; simp [sub_eq_add_neg]
-  mul_assoc a b c := by
-    simp only [mul_def, ofPoly_mul_toPoly_ofPoly_left, ofPoly_mul_toPoly_ofPoly_right, mul_assoc]
-  one_mul a := by
-    rw [mul_def, one_def, ofPoly_mul_toPoly_ofPoly_left, one_mul, ofPoly_toPoly]
-  mul_one a := by
-    rw [mul_def, one_def, ofPoly_mul_toPoly_ofPoly_right, mul_one, ofPoly_toPoly]
-  left_distrib a b c := by
-    rw [mul_def, toPoly_add, mul_add, ofPoly_add, ← mul_def, ← mul_def]
-  right_distrib a b c := by
-    rw [mul_def, toPoly_add, add_mul, ofPoly_add, ← mul_def, ← mul_def]
-  zero_mul a := by
-    rw [mul_def, toPoly_zero, zero_mul, ofPoly_zero]
-  mul_zero a := by
-    rw [mul_def, toPoly_zero, mul_zero, ofPoly_zero]
-  mul_comm a b := by
-    rw [mul_def, mul_comm, ← mul_def]
-
-/-- Explicit truncated Cauchy-product formula for multiplication in `TruncPoly F m`. -/
-theorem truncPoly_mul_coeff (a b : TruncPoly F m) (k : Fin m) :
-    (a * b).coeff k =
-      ∑ x ∈ Finset.antidiagonal k.val,
-        (if h1 : x.1 < m then a.coeff ⟨x.1, h1⟩ else 0) *
-        (if h2 : x.2 < m then b.coeff ⟨x.2, h2⟩ else 0) := by
-  simp only [mul_def, ofPoly, Polynomial.coeff_mul, toPoly_coeff]
-
-/-- Monomial `c · t^i` in `TruncPoly F m`. -/
-noncomputable def monomial (i : Fin m) (c : F) : TruncPoly F m :=
-  ofPoly (Polynomial.monomial i.val c)
-
-lemma toPoly_monomial (i : Fin m) (c : F) :
-    toPoly (monomial i c) = Polynomial.monomial i.val c := by
-  ext n
-  rw [toPoly_coeff]
-  simp only [monomial, ofPoly, Polynomial.coeff_monomial]
-  by_cases h : i.val = n
-  · subst h
-    simp [i.isLt]
-  · simp [h]
-
-/-- Key residue pairing identity: multiplying `a` by `c · t^{m - 1 - i}` extracts `a_i * c`
-as the top coefficient `(m - 1)`. -/
-lemma mul_monomial_topCoeff (hm : 0 < m) (a : TruncPoly F m) (i : Fin m) (c : F) :
-    (a * monomial ⟨m - 1 - i.val, by omega⟩ c).coeff ⟨m - 1, by omega⟩ = a.coeff i * c := by
-  rw [mul_def, toPoly_monomial]
-  simp only [ofPoly]
-  have hcoeff :
-      (a.toPoly * Polynomial.monomial (m - 1 - i.val) c).coeff (m - 1) =
-        (a.toPoly * Polynomial.monomial (m - 1 - i.val) c).coeff (i.val + (m - 1 - i.val)) := by
-    congr 1; omega
-  rw [hcoeff, Polynomial.coeff_mul_monomial, toPoly_coeff_fin]
+section TruncatedPolynomialResidueChar
 
 /-- Top-coefficient additive homomorphism `a ↦ a_{m-1}` from `TruncPoly F m` to `F`. -/
 def topCoeffAddHom (F : Type*) [CommRing F] (m : ℕ) (hm : 0 < m) : TruncPoly F m →+ F where
@@ -1576,16 +1387,45 @@ def truncPolyIdeal (F : Type*) [CommRing F] (m k : ℕ) : Ideal (TruncPoly F m) 
   zero_mem' i _ := rfl
   smul_mem' c a ha i hi := by
     change (c * a).coeff i = 0
-    rw [truncPoly_mul_coeff]
-    refine Finset.sum_eq_zero fun x hx => ?_
-    have hx_sum : x.1 + x.2 = i.val := Finset.mem_antidiagonal.mp hx
-    have h2_lt_m : x.2 < m := lt_of_le_of_lt (by omega) i.isLt
-    have h2_lt_k : x.2 < k := by omega
-    simp [h2_lt_m, ha ⟨x.2, h2_lt_m⟩ h2_lt_k]
+    rw [TruncPoly.mul_coeff]
+    refine Finset.sum_eq_zero fun u _ => Finset.sum_eq_zero fun v _ => ?_
+    split_ifs with huv
+    · have hv : v.val < k := by omega
+      rw [ha v hv, mul_zero]
+    · rfl
 
-end CommRingStructure
-
-section CanonicalResidueCharacter
+/-- Key residue pairing identity: multiplying `a` by `c · t^{m - 1 - i}` extracts `a_i * c`
+as the top coefficient `(m - 1)`. -/
+private lemma mul_single_topCoeff {F : Type*} [CommRing F] {m : ℕ}
+    (hm : 0 < m) (a : TruncPoly F m) (i : Fin m) (c : F) :
+    (a * (⟨fun j : Fin m => if j.val = m - 1 - i.val then c else 0⟩ : TruncPoly F m)).coeff
+        ⟨m - 1, by omega⟩ = a.coeff i * c := by
+  rw [TruncPoly.mul_coeff]
+  let j₀ : Fin m := ⟨m - 1 - i.val, by omega⟩
+  rw [Finset.sum_eq_single i]
+  · rw [Finset.sum_eq_single j₀]
+    · have hij : i.val + j₀.val = m - 1 := by
+        have hi := i.isLt
+        dsimp [j₀]
+        omega
+      simp [j₀, hij]
+    · intro j _ hjne
+      have hjv : j.val ≠ m - 1 - i.val := fun h => hjne (Fin.ext h)
+      simp [hjv]
+    · intro hmem
+      exact absurd (Finset.mem_univ j₀) hmem
+  · intro u _ hune
+    refine Finset.sum_eq_zero fun j _ => ?_
+    split_ifs with huj
+    · have huj' : u.val + j.val = m - 1 := huj
+      have hjv : j.val ≠ m - 1 - i.val := by
+        intro h
+        have hi := i.isLt
+        exact hune (Fin.ext (by omega))
+      simp [hjv]
+    · rfl
+  · intro hmem
+    exact absurd (Finset.mem_univ i) hmem
 
 /-- The canonical residue additive character on `TruncPoly F m ≅ 𝔽_q[t]/(t^m)`:
 `ψ_m(a) = exp(2πi · Tr_{F/𝔽_p}(a_{m-1}) / p)`. -/
@@ -1638,11 +1478,11 @@ theorem truncPoly_residueChar_nondegenerate
       exact ha0 (TruncPoly.ext (funext fun i => h i))
     rcases hcoeff with ⟨i, hi⟩
     rcases finiteField_trace_ne_zero_mul F hi with ⟨c, hc⟩
-    let b : TruncPoly F m := monomial ⟨m - 1 - i.val, by omega⟩ c
+    let b : TruncPoly F m := ⟨fun j : Fin m => if j.val = m - 1 - i.val then c else 0⟩
     have h1 := ha b
     simp only [truncPolyResidueChar, AddChar.compAddMonoidHom_apply, AddMonoidHom.comp_apply,
       LinearMap.toAddMonoidHom_coe, topCoeffAddHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at h1
-    rw [mul_monomial_topCoeff hm a i c] at h1
+    rw [mul_single_topCoeff hm a i c] at h1
     have hzero : Algebra.trace (ZMod p) F (a.coeff i * c) = 0 := by
       apply ZMod.injective_stdAddChar (N := p)
       simpa using h1
@@ -1655,12 +1495,8 @@ theorem parseval_truncPoly
     ∑ ξ : TruncPoly F m, ‖ringDFT (truncPolyResidueChar F m hm) f ξ‖ ^ 2 =
       ((Fintype.card F ^ m : ℕ) : ℝ) * ∑ x : TruncPoly F m, ‖f x‖ ^ 2 := by
   have h := parseval_finite_ring (truncPoly_residueChar_nondegenerate F m hm) f
-  rwa [card_truncPoly] at h
+  rwa [TruncPoly.card_truncPoly] at h
 
-end CanonicalResidueCharacter
-
-end TruncPoly
-
-end TruncatedPolynomialRing
+end TruncatedPolynomialResidueChar
 
 end CharpSumProduct.FiniteRingHarmonic

@@ -1,9 +1,13 @@
-import CharpSumProduct.DirectSumFiber
-import CharpSumProduct.TruncPolyRing
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import CharpSumProduct.DirectSumFiber
+public import CharpSumProduct.TruncPolyRing
+public import CharpSumProduct.Kneser
+public import CharpSumProduct.Mann
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Sub-Half Shattering Engine over `R_m = F[[t]]/(t^m)`
@@ -18,16 +22,19 @@ pillars of the Sub-Half (`κ_ν, κ_σ ∈ (0, 1)`) shattering engine (Theorem 1
 2. **Finite-Field Stabilizer-Chain Generation & Ratio-Subfield Homomorphism Descent**:
    - `subspacePow`, `subspacePow_eq_top_of_stable`, `stabilizer_chain_field_generation`
    - `homogeneous_coset_descent_to_twisted_tree`
-3. **Exact Quantitative Finite-Scale Kneser–Mann Lift**:
+3. **Unconditional Exact Quantitative Finite-Scale Kneser–Mann Lift**:
    - `sumsetPow`
-   - `cyclic_full_to_contiguous_interval` (unconditional Step 1)
-   - `coarseBlockSet`, `coarse_block_schnirelmann_density` (unconditional Step 2a)
+   - `cyclic_full_to_contiguous_interval` (unconditional Step 1b)
+   - `coarseBlockSet`, `coarse_block_schnirelmann_density`,
+     `coarse_block_schnirelmann_density_with_error` (unconditional Step 2a with error budget `ε_B`)
    - `schnirelmann_sumset_density`, `schnirelmann_double_covers_of_half`,
      `schnirelmann_basis_covering`, `coarse_block_cover_of_schnirelmann`
-     (unconditional Schnirelmann 1930 basis theorem for Step 2b)
+     (unconditional Schnirelmann 1930 basis theorem)
+   - `mann_sumsetPow_eq_sumsetPow`, `coarse_block_cover_of_mann`
+     (unconditional Step 2b via Mann 1942 with exact `r₁ = ⌈3 / α⌉₊`)
    - `coarse_grained_lift_to_full_interval` (unconditional Step 3)
-   - `FiniteCyclicKneserProp`, `MannSchnirelmannProp`, `kneser_iterated_mod_covering`,
-     and end-to-end `kneser_mann_interval_lift`
+   - `kneser_iterated_mod_covering` (unconditional via `Kneser.finiteCyclicKneser_proved`)
+     and unconditional end-to-end `kneser_mann_interval_lift`
 4. **Graded Slice Basis-Span Contradiction**:
    - `sum_slice_growth_basis_ge`
    - `graded_slice_full_interval_contradiction`
@@ -37,6 +44,8 @@ pillars of the Sub-Half (`κ_ν, κ_σ ∈ (0, 1)`) shattering engine (Theorem 1
    - `truncPoly_nsmul_char_eq_zero`
    - `GGMT_PFR_Prop`
 -/
+
+@[expose] public section
 
 open scoped Pointwise BigOperators
 
@@ -851,6 +860,129 @@ theorem coarse_block_schnirelmann_density
   have hhalf : α * (J : ℝ) ≤ 2 * (BJ1.card : ℝ) := le_of_mul_le_mul_right hprod hMpos
   nlinarith
 
+/-- Step 2a (Coarse-Grained Block Schnirelmann Density with Error Budget `ε_B`):
+matching Theorem 3.3 Step 2 verbatim, if `0 ∈ T₀`, `M_* ∈ T₀`, `0 < α`,
+`ε_B * m / M_* ≤ α / 10`, and
+`|T₀ ∩ [0, (J + 1) * M_*)| ≥ α * (J + 1) * M_* - ε_B * m` for all `1 ≤ J ≤ N`,
+then `B = coarseBlockSet T₀ M_* N` satisfies `0 ∈ B`, `1 ∈ B`, and
+`|B ∩ [1, J]| ≥ (α / 3) * J` for all `1 ≤ J ≤ N`. -/
+theorem coarse_block_schnirelmann_density_with_error
+    (T₀ : Finset ℕ) (M_star N m : ℕ) (α ε_B : ℝ)
+    (hM : 1 ≤ M_star) (hN : 1 ≤ N) (hα0 : 0 < α)
+    (hε_err : ε_B * (m : ℝ) / (M_star : ℝ) ≤ α / 10)
+    (h0 : 0 ∈ T₀) (hM_mem : M_star ∈ T₀)
+    (hDens : ∀ J : ℕ, 1 ≤ J → J ≤ N →
+      α * (((J + 1) * M_star : ℕ) : ℝ) - ε_B * (m : ℝ) ≤
+        ((T₀.filter (· < (J + 1) * M_star)).card : ℝ)) :
+    0 ∈ coarseBlockSet T₀ M_star N ∧
+    1 ∈ coarseBlockSet T₀ M_star N ∧
+    ∀ J : ℕ, 1 ≤ J → J ≤ N →
+      (α / 3) * (J : ℝ) ≤ ((coarseBlockSet T₀ M_star N ∩ Finset.Icc 1 J).card : ℝ) := by
+  set B := coarseBlockSet T₀ M_star N
+  have h0B : 0 ∈ B := by
+    simp only [B, coarseBlockSet, Finset.mem_filter, Finset.mem_range]
+    exact ⟨Nat.succ_pos N, 0, h0, by simp, by omega⟩
+  have h1B : 1 ∈ B := by
+    simp only [B, coarseBlockSet, Finset.mem_filter, Finset.mem_range]
+    exact ⟨by omega, M_star, hM_mem, by simp, by omega⟩
+  refine ⟨h0B, h1B, fun J hJ1 hJN => ?_⟩
+  set BJ0 : Finset ℕ := B ∩ Finset.Icc 0 J
+  set BJ1 : Finset ℕ := B ∩ Finset.Icc 1 J
+  have h1_mem_BJ1 : 1 ∈ BJ1 := by
+    simp [BJ1, h1B, hJ1]
+  have hBJ1_pos : 1 ≤ BJ1.card := Finset.card_pos.mpr ⟨1, h1_mem_BJ1⟩
+  by_cases hJsmall : (J : ℝ) ≤ 3 / α
+  · have h1 : (α / 3) * (J : ℝ) ≤ 1 := by
+      have hmul := mul_le_mul_of_nonneg_left hJsmall (by linarith : 0 ≤ α / 3)
+      have hcancel : (α / 3) * (3 / α) = 1 := by
+        rw [div_mul_div_comm, mul_comm α 3]
+        exact div_self (by positivity)
+      linarith
+    have hBJ1_real : (1 : ℝ) ≤ (BJ1.card : ℝ) := by exact_mod_cast hBJ1_pos
+    linarith
+  · push Not at hJsmall
+    have hJbig : 1 < (α / 3) * (J : ℝ) := by
+      have hmul := mul_lt_mul_of_pos_left hJsmall (by linarith : 0 < α / 3)
+      have hcancel : (α / 3) * (3 / α) = 1 := by
+        rw [div_mul_div_comm, mul_comm α 3]
+        exact div_self (by positivity)
+      linarith
+    set S : Finset ℕ := T₀.filter (· < (J + 1) * M_star)
+    have himg_sub : S.image (· / M_star) ⊆ BJ0 := by
+      intro j hj
+      rcases Finset.mem_image.mp hj with ⟨x, hxS, rfl⟩
+      rcases Finset.mem_filter.mp hxS with ⟨hxT, hxlt⟩
+      have hj_lt : x / M_star < J + 1 := (Nat.div_lt_iff_lt_mul (by omega)).mpr hxlt
+      rw [Finset.mem_inter, Finset.mem_Icc]
+      refine ⟨?_, Nat.zero_le _, by omega⟩
+      simp only [B, coarseBlockSet, Finset.mem_filter, Finset.mem_range]
+      refine ⟨by omega, x, hxT, Nat.div_mul_le_self x M_star, ?_⟩
+      have := Nat.lt_mul_div_succ x (by omega : 0 < M_star)
+      rw [mul_comm] at this
+      exact this
+    have hS_le : S.card ≤ BJ0.card * M_star := by
+      rw [Finset.card_eq_sum_card_image (· / M_star) S]
+      calc
+        ∑ j ∈ S.image (· / M_star), (S.filter (fun x => x / M_star = j)).card
+            ≤ ∑ _j ∈ S.image (· / M_star), M_star := by
+              apply Finset.sum_le_sum
+              intro j _hj
+              have hsub : S.filter (fun x => x / M_star = j) ⊆
+                  Finset.Ico (j * M_star) ((j + 1) * M_star) := by
+                intro x hx
+                have hdiv : x / M_star = j := (Finset.mem_filter.mp hx).2
+                rw [Finset.mem_Ico]
+                constructor
+                · rw [← hdiv]
+                  exact Nat.div_mul_le_self x M_star
+                · rw [← hdiv, mul_comm]
+                  have := Nat.lt_mul_div_succ x (by omega : 0 < M_star)
+                  simpa [mul_comm] using this
+              calc
+                (S.filter (fun x => x / M_star = j)).card
+                    ≤ (Finset.Ico (j * M_star) ((j + 1) * M_star)).card := Finset.card_le_card hsub
+                _ = (j + 1) * M_star - j * M_star := Nat.card_Ico _ _
+                _ = M_star := by
+                  rw [Nat.add_mul, one_mul]
+                  omega
+        _ = (S.image (· / M_star)).card * M_star := by simp [Finset.sum_const, smul_eq_mul]
+        _ ≤ BJ0.card * M_star := Nat.mul_le_mul_right M_star (Finset.card_le_card himg_sub)
+    have hBJ0_eq : BJ0 = insert 0 BJ1 := by
+      ext j
+      simp only [BJ0, BJ1, Finset.mem_inter, Finset.mem_Icc, Finset.mem_insert]
+      constructor
+      · rintro ⟨hjB, _, hjJ⟩
+        by_cases hj0 : j = 0
+        · left; exact hj0
+        · right; exact ⟨hjB, by omega, hjJ⟩
+      · rintro (rfl | ⟨hjB, _, hjJ⟩)
+        · exact ⟨h0B, le_rfl, Nat.zero_le J⟩
+        · exact ⟨hjB, Nat.zero_le j, hjJ⟩
+    have h0_not_BJ1 : 0 ∉ BJ1 := by
+      simp [BJ1, Finset.mem_Icc]
+    have hBJ0_card : BJ0.card = BJ1.card + 1 := by
+      rw [hBJ0_eq, Finset.card_insert_of_notMem h0_not_BJ1]
+    have hS_real : (S.card : ℝ) ≤ ((BJ1.card : ℝ) + 1) * (M_star : ℝ) := by
+      have hnat : S.card ≤ (BJ1.card + 1) * M_star := hBJ0_card ▸ hS_le
+      have hcast : (S.card : ℝ) ≤ (((BJ1.card + 1) * M_star : ℕ) : ℝ) := by exact_mod_cast hnat
+      push_cast at hcast
+      exact hcast
+    have hd := hDens J hJ1 hJN
+    have hMpos : (0 : ℝ) < (M_star : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hd_cast : α * (((J : ℝ) + 1) * (M_star : ℝ)) - ε_B * (m : ℝ) ≤
+        ((BJ1.card : ℝ) + 1) * (M_star : ℝ) := by
+      have h1 := le_trans hd hS_real
+      push_cast at h1
+      exact h1
+    have hε_mul : ε_B * (m : ℝ) ≤ (α / 10) * (M_star : ℝ) :=
+      (div_le_iff₀ hMpos).mp hε_err
+    have hprod : (α * (J : ℝ) + (9 / 10) * α) * (M_star : ℝ) ≤
+        ((BJ1.card : ℝ) + 1) * (M_star : ℝ) := by
+      nlinarith
+    have hdiv : α * (J : ℝ) + (9 / 10) * α ≤ (BJ1.card : ℝ) + 1 :=
+      le_of_mul_le_mul_right hprod hMpos
+    linarith
+
 /-- Unconditional Schnirelmann's Theorem (1930) on a finite scale `[1, N]`:
 if `0 ∈ A`, `0 ∈ B`, `|A ∩ [1, n]| ≥ α * n` and `|B ∩ [1, n]| ≥ β * n` for all `1 ≤ n ≤ N`
 (with `0 ≤ β ≤ 1`), then `|(A + B) ∩ [1, n]| ≥ (α + β - α * β) * n` for all `1 ≤ n ≤ N`. -/
@@ -1155,6 +1287,60 @@ theorem coarse_block_cover_of_schnirelmann
         Fintype.card_fin, smul_eq_mul, mul_one]
     omega
 
+/-- Bridge lemma identifying `Mann.sumsetPow` with `SubHalfEngine.sumsetPow`. -/
+lemma mann_sumsetPow_eq_sumsetPow (k : ℕ) (A : Finset ℕ) :
+    Mann.sumsetPow k A = sumsetPow k A := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Mann.sumsetPow_succ, sumsetPow_succ, ih]
+
+/-- Unconditional sharp coarse-grained block covering via **Mann's Theorem (1942)**:
+under the `ε_B`-density hypothesis of `coarse_block_schnirelmann_density_with_error`,
+setting Mann's exact sharp `r₁ = ⌈3 / α⌉₊` yields a witness `y ∈ sumsetPow r₁ T₀` in
+`[k * M_*, (k + r₁) * M_*)` for every `k ≤ N`. -/
+theorem coarse_block_cover_of_mann
+    (T₀ : Finset ℕ) (M_star N m : ℕ) (α ε_B : ℝ)
+    (hM : 1 ≤ M_star) (hN : 1 ≤ N) (hα0 : 0 < α)
+    (hε_err : ε_B * (m : ℝ) / (M_star : ℝ) ≤ α / 10)
+    (h0 : 0 ∈ T₀) (hM_mem : M_star ∈ T₀)
+    (hDens : ∀ J : ℕ, 1 ≤ J → J ≤ N →
+      α * (((J + 1) * M_star : ℕ) : ℝ) - ε_B * (m : ℝ) ≤
+        ((T₀.filter (· < (J + 1) * M_star)).card : ℝ)) :
+    ∀ k ≤ N, ∃ y ∈ sumsetPow (Nat.ceil (3 / α)) T₀,
+      k * M_star ≤ y ∧ y < (k + Nat.ceil (3 / α)) * M_star := by
+  have ⟨h0B, _, hBdens⟩ := coarse_block_schnirelmann_density_with_error T₀ M_star N m α ε_B
+    hM hN hα0 hε_err h0 hM_mem hDens
+  have hdiv : 1 / (α / 3) = 3 / α := by ring
+  have hcov_mann := Mann.mann_iterated_covering (coarseBlockSet T₀ M_star N) N (α / 3)
+    (by linarith) h0B hBdens
+  dsimp only at hcov_mann
+  rw [hdiv, mann_sumsetPow_eq_sumsetPow] at hcov_mann
+  set r₁ := Nat.ceil (3 / α)
+  intro k hkN
+  have hk_mem : k ∈ sumsetPow r₁ (coarseBlockSet T₀ M_star N) :=
+    hcov_mann (Finset.mem_Icc.mpr ⟨Nat.zero_le k, hkN⟩)
+  obtain ⟨f, hfB, hfsum⟩ := mem_sumsetPow_iff.mp hk_mem
+  have hpick : ∀ i : Fin r₁, ∃ x ∈ T₀, f i * M_star ≤ x ∧ x < (f i + 1) * M_star := by
+    intro i
+    exact (Finset.mem_filter.mp (hfB i)).2
+  choose g hgT hg_lo hg_hi using hpick
+  refine ⟨∑ i : Fin r₁, g i, mem_sumsetPow_iff.mpr ⟨g, hgT, rfl⟩, ?_, ?_⟩
+  · calc
+      k * M_star = (∑ i : Fin r₁, f i) * M_star := by rw [hfsum]
+      _ = ∑ i : Fin r₁, f i * M_star := Finset.sum_mul _ _ _
+      _ ≤ ∑ i : Fin r₁, g i := Finset.sum_le_sum fun i _ => hg_lo i
+  · have hr₁_pos : 0 < r₁ := by
+      have hpos : (0 : ℝ) < 3 / α := div_pos (by norm_num) hα0
+      exact Nat.cast_pos.mp (lt_of_lt_of_le hpos (Nat.le_ceil _))
+    have hstrict : ∑ i : Fin r₁, g i < ∑ i : Fin r₁, (f i + 1) * M_star :=
+      Finset.sum_lt_sum (fun i _ => le_of_lt (hg_hi i))
+        ⟨⟨0, hr₁_pos⟩, Finset.mem_univ _, hg_hi ⟨0, hr₁_pos⟩⟩
+    have hrhs : ∑ i : Fin r₁, (f i + 1) * M_star = (k + r₁) * M_star := by
+      rw [← Finset.sum_mul, Finset.sum_add_distrib, hfsum, Finset.sum_const, Finset.card_univ,
+        Fintype.card_fin, smul_eq_mul, mul_one]
+    omega
+
 /-- Step 3 (Exact Lift from Coarse-Grained Block Covering):
 combining a contiguous interval `[r₀ * M_*, (r₀ + r₁ + 1) * M_*] ⊆ sumsetPow (2 * r₀ + r₁) T₀`
 with coarse-grained block covering up to `N = m / M_* - 1` yields EVERY integer
@@ -1196,35 +1382,11 @@ theorem coarse_grained_lift_to_full_interval
   rw [hsteps, sumsetPow_add]
   exact Finset.mem_add.mpr ⟨z - y, hx_mem, y, hy_mem, Nat.sub_add_cancel hy_le_z⟩
 
-/-- Faithful classical statement of Kneser's Addition Theorem (1955) in finite cyclic
-groups `ZMod M`: for nonempty `X, Y ⊆ ZMod M`, there exists an additive subgroup
-`H ≤ ZMod M` stabilizing `X + Y` such that `|X + H| + |Y + H| ≤ |X + Y| + |H|`. -/
-def FiniteCyclicKneserProp : Prop :=
-  ∀ (M : ℕ) [NeZero M] (X Y : Finset (ZMod M)), X.Nonempty → Y.Nonempty →
-    ∃ H : AddSubgroup (ZMod M),
-      (∀ h ∈ H, ∀ z : ZMod M, z ∈ X + Y ↔ h + z ∈ X + Y) ∧
-      ∃ Hfin : Finset (ZMod M), (∀ z, z ∈ Hfin ↔ z ∈ H) ∧
-        (X + Hfin).card + (Y + Hfin).card ≤ (X + Y).card + Hfin.card
-
-/-- Faithful classical statement of Mann's Theorem (1942) on finite scales `[1, N]`:
-if `0 ∈ A, 0 ∈ B` satisfy `|A ∩ [1, n]| ≥ α * n` and `|B ∩ [1, n]| ≥ β * n` for all
-`1 ≤ n ≤ N`, then `|(A + B) ∩ [1, n]| ≥ min 1 (α + β) * n` for all `1 ≤ n ≤ N`.
-(Note: our `schnirelmann_basis_covering` proves the unconditional Schnirelmann 1930
-bound `r₁ = 2 * ⌈1 / β⌉₊`, so `kneser_mann_interval_lift` does NOT require this
-predicate.) -/
-def MannSchnirelmannProp : Prop :=
-  ∀ (A B : Finset ℕ) (N : ℕ) (α β : ℝ),
-    0 ≤ α → 0 ≤ β → 0 ∈ A → 0 ∈ B →
-    (∀ n : ℕ, 1 ≤ n → n ≤ N → α * (n : ℝ) ≤ ((A ∩ Finset.Icc 1 n).card : ℝ)) →
-    (∀ n : ℕ, 1 ≤ n → n ≤ N → β * (n : ℝ) ≤ ((B ∩ Finset.Icc 1 n).card : ℝ)) →
-    ∀ n : ℕ, 1 ≤ n → n ≤ N →
-      min 1 (α + β) * (n : ℝ) ≤ (((A + B) ∩ Finset.Icc 1 n).card : ℝ)
-
-/-- Iterated residue-class covering in `ZMod M` deduced from `FiniteCyclicKneserProp`:
+/-- Unconditional iterated residue-class covering in `ZMod M` via **Kneser's Addition
+Theorem (1955)** (`Kneser.finiteCyclicKneser_proved`):
 if `0 ∈ A₀`, the residues of `A₀` mod `M` generate all of `ZMod M`, and
 `|(A₀ mod M)| = d`, then `sumsetPow (2 * M / d) A₀` hits every residue class mod `M`. -/
 theorem kneser_iterated_mod_covering
-    (hKneser : FiniteCyclicKneserProp)
     (A₀ : Finset ℕ) (M : ℕ) (hM : 1 ≤ M) (h0 : 0 ∈ A₀)
     (hgen : AddSubgroup.closure
       ((A₀.image (fun a : ℕ => (a : ZMod M)) : Finset (ZMod M)) : Set (ZMod M)) = ⊤) :
@@ -1255,7 +1417,8 @@ theorem kneser_iterated_mod_covering
   have hgrow : ∀ k, S (k + 1) = Finset.univ ∨ 2 * (S k).card + Amod.card ≤ 2 * (S (k + 1)).card := by
     intro k
     rw [hS_succ k]
-    obtain ⟨H, hHstab, Hfin, hHfin, hHcard⟩ := hKneser M (S k) Amod (hS_ne k) hAmod_ne
+    obtain ⟨H, hHstab, Hfin, hHfin, hHcard⟩ :=
+      Kneser.finiteCyclicKneser_proved M (S k) Amod (hS_ne k) hAmod_ne
     by_cases hHtop : H = ⊤
     · left
       ext z
@@ -1354,24 +1517,26 @@ theorem kneser_iterated_mod_covering
   rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hj] at hval
   exact hval
 
-/-- End-to-End Quantitative Finite-Scale Kneser–Mann Lift (`kneser_mann_interval_lift`):
-combines `FiniteCyclicKneserProp` (Step 1a), `cyclic_full_to_contiguous_interval` (Step 1b),
-`coarse_block_cover_of_schnirelmann` (unconditional Step 2 via Schnirelmann 1930), and
-`coarse_grained_lift_to_full_interval` (unconditional Step 3) to conclude that every integer
+/-- Unconditional End-to-End Quantitative Finite-Scale Kneser–Mann Lift (`kneser_mann_interval_lift`):
+combines unconditional Kneser (1955) (`kneser_iterated_mod_covering`, Step 1a),
+`cyclic_full_to_contiguous_interval` (Step 1b), unconditional Mann (1942) with exact `r₁ = ⌈3/α⌉₊`
+and error budget `ε_B` (`coarse_block_cover_of_mann`, Step 2), and
+`coarse_grained_lift_to_full_interval` (Step 3) to conclude that every integer
 `z ∈ [(r₀ + r₁) * M_*, m)` lies in `sumsetPow (2 * r₀ + 2 * r₁) T₀`. -/
 theorem kneser_mann_interval_lift
-    (hKneser : FiniteCyclicKneserProp)
-    (A₀ T₀ : Finset ℕ) (M_star m : ℕ) (α : ℝ)
+    (A₀ T₀ : Finset ℕ) (M_star m : ℕ) (α ε_B : ℝ)
     (hM : 1 ≤ M_star) (hN : 1 ≤ m / M_star - 1)
-    (hα0 : 0 < α) (hα1 : α ≤ 1)
+    (hα0 : 0 < α)
+    (hε_err : ε_B * (m : ℝ) / (M_star : ℝ) ≤ α / 10)
     (hsub : A₀ ⊆ T₀)
     (h0 : 0 ∈ A₀) (hM_mem : M_star ∈ A₀) (hle : ∀ a ∈ A₀, a ≤ M_star)
     (hgen : AddSubgroup.closure
       ((A₀.image (fun a : ℕ => (a : ZMod M_star)) : Finset (ZMod M_star)) : Set (ZMod M_star)) = ⊤)
     (hDens : ∀ J : ℕ, 1 ≤ J → J ≤ m / M_star - 1 →
-      α * ((J * M_star : ℕ) : ℝ) ≤ ((T₀.filter (· < J * M_star)).card : ℝ)) :
+      α * (((J + 1) * M_star : ℕ) : ℝ) - ε_B * (m : ℝ) ≤
+        ((T₀.filter (· < (J + 1) * M_star)).card : ℝ)) :
     let r₀ := 2 * M_star / (A₀.image (fun a : ℕ => (a : ZMod M_star))).card
-    let r₁ := 2 * Nat.ceil (3 / α)
+    let r₁ := Nat.ceil (3 / α)
     ∀ z : ℕ, (r₀ + r₁) * M_star ≤ z → z < m → z ∈ sumsetPow (2 * r₀ + 2 * r₁) T₀ := by
   have : NeZero M_star := ⟨by omega⟩
   intro r₀ r₁
@@ -1383,13 +1548,13 @@ theorem kneser_mann_interval_lift
         Finset.card_le_univ _
       _ = M_star := ZMod.card M_star
   have hr₀_pos : 1 ≤ r₀ := (Nat.le_div_iff_mul_le hAmod_pos).mpr (by omega)
-  have hmod := kneser_iterated_mod_covering hKneser A₀ M_star hM h0 hgen
+  have hmod := kneser_iterated_mod_covering A₀ M_star hM h0 hgen
   have hIntA := cyclic_full_to_contiguous_interval A₀ M_star r₀ r₁ hM hr₀_pos h0 hM_mem hle hmod
   have hIntT : Finset.Icc (r₀ * M_star) ((r₀ + r₁ + 1) * M_star) ⊆
       sumsetPow (2 * r₀ + r₁) T₀ :=
     hIntA.trans (sumsetPow_mono hsub _)
-  have hCoarse := coarse_block_cover_of_schnirelmann T₀ M_star (m / M_star - 1) α
-    hM hN hα0 hα1 (hsub h0) (hsub hM_mem) hDens
+  have hCoarse := coarse_block_cover_of_mann T₀ M_star (m / M_star - 1) m α ε_B
+    hM hN hα0 hε_err (hsub h0) (hsub hM_mem) hDens
   exact coarse_grained_lift_to_full_interval T₀ M_star m r₀ r₁ hM (by omega) hIntT hCoarse
 
 end KneserMannLift
