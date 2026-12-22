@@ -15,7 +15,7 @@ import numpy as np
 
 
 # ---------------------------------------------------------------------------
-# Basic exact arithmetic in F_p[t]/(t^m), F_4[t]/(t^m), F_8[t]/(t^m), F_16[t]/(t^m)
+# Basic exact arithmetic in F_p[t]/(t^m), F_4, F_8, F_9, F_16[t]/(t^m)
 # ---------------------------------------------------------------------------
 
 def wht_f2(vec):
@@ -211,6 +211,86 @@ def fp_poly_inv(a, p, m):
         res[:nxt] = fp_poly_mul(res[:nxt], two_minus, p, nxt)
         cur = nxt
     return res
+
+
+def build_f9_tables():
+    """Exact F_9 = F_3[i]/(i^2 + 1) arithmetic tables (c = a + 3*b represents a + b*i)."""
+    add = [[0] * 9 for _ in range(9)]
+    sub = [[0] * 9 for _ in range(9)]
+    mul = [[0] * 9 for _ in range(9)]
+    for x in range(9):
+        ax, bx = x % 3, x // 3
+        for y in range(9):
+            ay, by = y % 3, y // 3
+            add[x][y] = ((ax + ay) % 3) + 3 * ((bx + by) % 3)
+            sub[x][y] = ((ax - ay) % 3) + 3 * ((bx - by) % 3)
+            mul[x][y] = ((ax * ay - bx * by) % 3) + 3 * ((ax * by + bx * ay) % 3)
+    inv = [0] * 9
+    for x in range(1, 9):
+        for y in range(1, 9):
+            if mul[x][y] == 1:
+                inv[x] = y
+                break
+        assert inv[x] != 0
+    # Verify exact multiplicative group F_9^x of order 8 and trace Tr_{F_9/F_3}(a+bi) = 2a mod 3
+    for x in range(1, 9):
+        pw = 1
+        for _ in range(8):
+            pw = mul[pw][x]
+        assert pw == 1
+    for x in range(9):
+        x3 = mul[mul[x][x]][x]
+        tr = add[x][x3]
+        assert tr == (2 * (x % 3)) % 3
+    return (
+        tuple(tuple(r) for r in add),
+        tuple(tuple(r) for r in sub),
+        tuple(tuple(r) for r in mul),
+        tuple(inv),
+    )
+
+
+F9_ADD, F9_SUB, F9_MUL, F9_INV = build_f9_tables()
+F9_I = 3  # 0 + 1*i in F_9 = F_3[i]/(i^2 + 1)
+
+
+def f9_poly_mul(a, b, m):
+    out = [0] * m
+    for i in range(m):
+        ai = a[i]
+        if ai:
+            row = F9_MUL[ai]
+            for j in range(m - i):
+                out[i + j] = F9_ADD[out[i + j]][row[b[j]]]
+    return out
+
+
+def f9_poly_inv(a, m):
+    assert a[0] != 0
+    inv0 = F9_INV[a[0]]
+    neg_inv0 = F9_SUB[0][inv0]
+    res = [inv0] + [0] * (m - 1)
+    for k in range(1, m):
+        s = 0
+        for i in range(1, k + 1):
+            ai = a[i]
+            if ai:
+                s = F9_ADD[s][F9_MUL[ai][res[k - i]]]
+        res[k] = F9_MUL[neg_inv0][s]
+    return res
+
+
+def f9_sqrt_1_plus_ty(y, m):
+    """Exact Hensel/Newton lift of u^2 = 1 + t*y in F_9[t]/(t^m) with u(0) = 1."""
+    rhs = [1] + y[:m - 1]
+    u = [1] + [0] * (m - 1)
+    # In F_3, 2^{-1} = 2, so Newton step is u <- 2*(u + rhs * u^{-1})
+    steps = max(3, int(math.ceil(math.log2(max(2, m)))) + 2)
+    for _ in range(steps):
+        q = f9_poly_mul(rhs, f9_poly_inv(u, m), m)
+        u = [F9_MUL[2][F9_ADD[u[k]][q[k]]] for k in range(m)]
+    assert f9_poly_mul(u, u, m) == rhs, "Hensel sqrt verification failed in F_9[t]/(t^m)"
+    return u
 
 
 # F_4 arithmetic: elements {0, 1, 2=omega, 3=omega+1} with omega^2 = omega + 1
@@ -1623,6 +1703,488 @@ def run_p5_char2_f16_litmus():
     run_f16_sub_ifs("P5b", D3, [2, 3, 4, 5], max_bound=0.40, min_slope=0.08)
 
 
+# ---------------------------------------------------------------------------
+# Control P6a: Theorem 1.10(b) Breakthrough — Unequal-Contraction, beta > 2s,
+#              Non-Ahlfors-Regular Holder Gibbs Measures over F_5((t))
+# ---------------------------------------------------------------------------
+
+def f5_sqrt_1_plus_ty(y, m):
+    """Exact Hensel/Newton lift of u^2 = 1 + t*y in F_5[t]/(t^m) with u(0) = 1."""
+    if m <= 0:
+        return []
+    p = 5
+    rhs = [1] + y[:m - 1]
+    u = [1] + [0] * (m - 1)
+    # In F_5, 2^{-1} = 3, so Newton step is u <- 3*(u + rhs * u^{-1})
+    steps = max(3, int(math.ceil(math.log2(max(2, m)))) + 2)
+    for _ in range(steps):
+        q = fp_poly_mul(rhs, fp_poly_inv(u, p, m), p, m)
+        u = [(3 * (u[k] + q[k])) % p for k in range(m)]
+    assert fp_poly_mul(u, u, p, m) == rhs, "Hensel sqrt verification failed in F_5[t]/(t^m)"
+    return u
+
+
+def run_p6a_unequal_nonahlfors_f5_litmus():
+    p = 5
+    # 5-branch unequal-contraction nonlinear IFS on F_5[[t]]:
+    #   phi_0(y) = (1 + t*y)^{1/2} - 1            (lambda_0 = 1)
+    #   phi_1(y) = 1 + t*((1 + t*y)^{1/2} - 1)    (lambda_1 = 2)
+    #   phi_a(y) = a + t^2*((1 + t*y)^{1/2} - 1)  (a in {2, 3, 4}, lambda_a = 3)
+    branches = [(0, 1), (1, 2), (2, 3), (3, 3), (4, 3)]
+    lambdas = [lam for _, lam in branches]
+    assert math.gcd(*lambdas) == 1
+
+    # Exact Hausdorff dimension s: unique root of 5^{-s} + 5^{-2s} + 3*5^{-3s} = 1
+    lo, hi = 0.0, 1.0
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        val = sum(p ** (-lam * mid) for lam in lambdas)
+        if val > 1.0:
+            lo = mid
+        else:
+            hi = mid
+    dim_h = 0.5 * (lo + hi)
+    beta = math.log(len(branches)) / math.log(p)  # level-0 branching = 5 => beta = 1.0
+    assert abs(sum(p ** (-lam * dim_h) for lam in lambdas) - 1.0) < 1e-13
+    assert dim_h < 0.5 and beta > 2.0 * dim_h
+
+    w_eq = [p ** (-lam * dim_h) for lam in lambdas]
+    w_bias = [0.35, 0.20, 0.05, 0.15, 0.25]
+    assert abs(sum(w_eq) - 1.0) < 1e-12 and abs(sum(w_bias) - 1.0) < 1e-12
+    local_dims = [-math.log(w) / (lam * math.log(p)) for w, lam in zip(w_bias, lambdas)]
+
+    print(
+        f"\n=== CONTROL P6a: UNEQUAL-CONTRACTION NON-AHLFORS IFS OVER F_5((t)), "
+        f"lambdas={lambdas}, dim_H={dim_h:.6f} < 1/2, beta={beta:.6f} > 2*dim_H={2*dim_h:.6f} ==="
+    )
+
+    # 1. Cross-check exact Catalan/binomial expansion (1 + x)^{1/2} = sum_{n>=0} binom(1/2, n) x^n mod 5
+    #    where binom(1/2, n) = (-1)^{n-1} C_{n-1} 2^{-(2n-1)} in Z[1/2] against Hensel lift mod t^8.
+    m_chk = 8
+    binom_half = [1]
+    for n in range(1, m_chk):
+        catalan = math.comb(2 * (n - 1), n - 1) // n
+        sign = -1 if ((n - 1) & 1) else 1
+        coeff = (sign * catalan * pow(2, -(2 * n - 1), p)) % p
+        binom_half.append(coeff)
+    assert fp_poly_mul(binom_half, binom_half, p, m_chk) == [1, 1] + [0] * (m_chk - 2)
+    y_test = [1, 2, 3, 4, 1, 0, 2, 3]
+    u_hensel = f5_sqrt_1_plus_ty(y_test, m_chk)
+    ty = [0] + y_test[:m_chk - 1]
+    ty_pow = [1] + [0] * (m_chk - 1)
+    u_binom = [0] * m_chk
+    for n in range(m_chk):
+        cn = binom_half[n]
+        for k in range(m_chk):
+            u_binom[k] = (u_binom[k] + cn * ty_pow[k]) % p
+        ty_pow = fp_poly_mul(ty_pow, ty, p, m_chk)
+    assert u_hensel == u_binom, f"Binomial vs Hensel mismatch: {u_binom} vs {u_hensel}"
+
+    # 2. Exact formal power-series nonlinearity separation in (F_5[t]/(t^8))[y]/(y^3)
+    M_T = 8
+    R_ZERO = [0] * M_T
+    R_ONE = [1] + [0] * (M_T - 1)
+    R_T = [0, 1] + [0] * (M_T - 2)
+
+    def r_add(a, b):
+        return [(a[i] + b[i]) % p for i in range(M_T)]
+
+    def r_sub(a, b):
+        return [(a[i] - b[i]) % p for i in range(M_T)]
+
+    def r_mul(a, b):
+        return fp_poly_mul(a, b, p, M_T)
+
+    def r_inv(a):
+        return fp_poly_inv(a, p, M_T)
+
+    def ry_mul(P, Q):
+        out = [R_ZERO[:] for _ in range(3)]
+        for i in range(3):
+            for j in range(3 - i):
+                out[i + j] = r_add(out[i + j], r_mul(P[i], Q[j]))
+        return out
+
+    def ry_inv(P):
+        inv0 = r_inv(P[0])
+        neg_inv0 = r_sub(R_ZERO, inv0)
+        res = [inv0, R_ZERO[:], R_ZERO[:]]
+        for k in range(1, 3):
+            s = R_ZERO[:]
+            for i in range(1, k + 1):
+                s = r_add(s, r_mul(P[i], res[k - i]))
+            res[k] = r_mul(neg_inv0, s)
+        return res
+
+    def sqrt_1_plus_tY(Y):
+        rhs = [r_add(R_ONE, r_mul(R_T, Y[0])), r_mul(R_T, Y[1]), r_mul(R_T, Y[2])]
+        U = [R_ONE[:], R_ZERO[:], R_ZERO[:]]
+        for _ in range(6):
+            Q = ry_mul(rhs, ry_inv(U))
+            U = [[(3 * (U[k][j] + Q[k][j])) % p for j in range(M_T)] for k in range(3)]
+        assert ry_mul(U, U) == rhs
+        return U
+
+    def apply_p6a_ser(Y, c0, lam):
+        U = sqrt_1_plus_tY(Y)
+        U[0] = r_sub(U[0], R_ONE)
+        sh = lam - 1
+        out = []
+        for k in range(3):
+            poly = [0] * sh + U[k][:M_T - sh]
+            if k == 0:
+                poly[0] = (poly[0] + c0) % p
+            out.append(poly)
+        return out
+
+    def poly_val(a):
+        for i, c in enumerate(a):
+            if c != 0:
+                return i
+        return None
+
+    def nonlinearity_at_0(Phi):
+        v = poly_val(Phi[1])
+        num = [(2 * c) % p for c in Phi[2][v:]] + [0] * v
+        den = Phi[1][v:] + [0] * v
+        return r_mul(num, r_inv(den))[:M_T - v]
+
+    Y_id = [R_ZERO[:], R_ONE[:], R_ZERO[:]]
+    phi1_ser = [apply_p6a_ser(Y_id, c0, lam) for c0, lam in branches]
+    for idx, (_, lam) in enumerate(branches):
+        assert poly_val(phi1_ser[idx][1]) == lam
+        n1 = nonlinearity_at_0(phi1_ser[idx])
+        assert n1[:4] == [0, 2, 0, 0], f"Depth-1 N(phi_{idx})(0) mismatch: {n1}"
+    n2_00 = nonlinearity_at_0(apply_p6a_ser(phi1_ser[0], 0, 1))
+    n2_01 = nonlinearity_at_0(apply_p6a_ser(phi1_ser[1], 0, 1))
+    n2_02 = nonlinearity_at_0(apply_p6a_ser(phi1_ser[2], 0, 1))
+    diff_00_01 = [(n2_00[i] - n2_01[i]) % p for i in range(4)]
+    diff_01_02 = [(n2_01[i] - n2_02[i]) % p for i in range(4)]
+    assert poly_val(diff_00_01) == 2 and poly_val(diff_01_02) == 3
+    print(
+        f"  [P6a-Alg] Exact binomial==Hensel verified mod t^8; gcd(lambdas)=1; "
+        f"depth-1 N(phi_a)(0)==2t (=-t/2) for all 5 branches; "
+        f"depth-2 N(phi_0 o phi_0)-N(phi_0 o phi_1) mod t^4={diff_00_01} (v_t=2), "
+        f"N(phi_0 o phi_1)-N(phi_0 o phi_2) mod t^4={diff_01_02} (v_t=3)"
+    )
+
+    # 3. Exact stopping-time cylinder projection pi_m(mu) and full FFT over F_5[t]/(t^m) for m = 3..8
+    def eval_p6a_branch(z, c0, lam, m):
+        sh = lam - 1
+        u = f5_sqrt_1_plus_ty(z, m - sh)
+        u[0] = (u[0] - 1) % p
+        out = [0] * sh + u
+        out[0] = (out[0] + c0) % p
+        return out
+
+    def build_stopped_points(m, seed):
+        words = []
+
+        def gen(word, we, wb, depth):
+            if depth >= m:
+                words.append((word, we, wb))
+                return
+            for idx, (_, lam) in enumerate(branches):
+                gen(word + (idx,), we * w_eq[idx], wb * w_bias[idx], depth + lam)
+
+        gen((), 1.0, 1.0, 0)
+        pts_data = []
+        for word, we, wb in words:
+            z = seed[:]
+            for b in reversed(word):
+                c0, lam = branches[b]
+                z = eval_p6a_branch(z, c0, lam, m)
+            pts_data.append((tuple(z), we, wb))
+        return pts_data
+
+    scales = []
+    max_eq = []
+    max_bias = []
+    for m in [3, 4, 5, 6, 7, 8]:
+        pts_data = build_stopped_points(m, [0] * m)
+        if m == 5:
+            pts_seed2 = build_stopped_points(m, [1, 1] + [0] * (m - 2))
+            assert [z for z, _, _ in pts_data] == [z for z, _, _ in pts_seed2], "Seed independence failed on P6a!"
+
+        arr_eq = np.zeros([p] * m, dtype=np.float64)
+        arr_bias = np.zeros([p] * m, dtype=np.float64)
+        for z, we, wb in pts_data:
+            arr_eq[z] += we
+            arr_bias[z] += wb
+        assert abs(float(arr_eq.sum()) - 1.0) < 1e-12
+        assert abs(float(arr_bias.sum()) - 1.0) < 1e-12
+        n_sup = int(np.sum(arr_eq > 0))
+        assert n_sup == len(pts_data)
+
+        mx_eq = float(np.max(np.abs(np.fft.fftn(arr_eq))[..., 1:]))
+        mx_bias = float(np.max(np.abs(np.fft.fftn(arr_bias))[..., 1:]))
+        scales.append(m * math.log(p))
+        max_eq.append(mx_eq)
+        max_bias.append(mx_bias)
+        print(
+            f"  m={m} (|xi|_t = 5^{m} = {p**m:6d}): stopped_leaves={n_sup:3d}, "
+            f"eq max|mu_hat|={mx_eq:.6f}, biased max|mu_hat|={mx_bias:.6f}"
+        )
+
+    slope_eq = fit_decay_slope(scales, max_eq)
+    slope_bias = fit_decay_slope(scales, max_bias)
+    print(
+        f"  [P6a] Seed-independence verified at m=5; "
+        f"eq weights {[round(w, 4) for w in w_eq]} -> delta_hat = {slope_eq:.5f}; "
+        f"biased non-Ahlfors weights {w_bias} (local dims [{min(local_dims):.4f}, {max(local_dims):.4f}]) -> "
+        f"delta_hat = {slope_bias:.5f}"
+    )
+    for i in range(len(max_eq) - 1):
+        assert max_eq[i] > max_eq[i + 1], f"P6a equilibrium shell maxima did not strictly decay: {max_eq}"
+    assert max_eq[-1] < 0.16 and slope_eq > 0.14
+    assert max_bias[-1] < 0.20 and slope_bias > 0.11
+
+
+# ---------------------------------------------------------------------------
+# Controls P6b-pass & P6b-fail: Non-Prime Odd Extension F_9((t)) Twisted-Tree
+# Escape vs Sharp Twisted-Subring Trap (f(z) = t^{-1} z(z - i))
+# ---------------------------------------------------------------------------
+
+def solve_f9_twisted_quad_branch(y, root, m):
+    """Exact Hensel/Newton lift of z(z - i) = t*y in F_9[t]/(t^m) with z(0) = root in {0, i}."""
+    rhs = [0] + y[:m - 1]
+    z = [root] + [0] * (m - 1)
+    steps = max(3, int(math.ceil(math.log2(max(2, m)))) + 2)
+    for _ in range(steps):
+        z2 = f9_poly_mul(z, z, m)
+        iz = [F9_MUL[F9_I][c] for c in z]
+        val = [F9_SUB[F9_SUB[z2[k]][iz[k]]][rhs[k]] for k in range(m)]
+        deriv = [F9_SUB[F9_MUL[2][z[k]]][F9_I if k == 0 else 0] for k in range(m)]
+        corr = f9_poly_mul(val, f9_poly_inv(deriv, m), m)
+        z = [F9_SUB[z[k]][corr[k]] for k in range(m)]
+    z_minus_i = [F9_SUB[z[k]][F9_I if k == 0 else 0] for k in range(m)]
+    assert f9_poly_mul(z, z_minus_i, m) == rhs, "Hensel lift verification failed for P6b-fail"
+    return z
+
+
+def run_p6b_f9_twisted_litmus():
+    dim_h = math.log(2) / math.log(9)
+    print(
+        f"\n=== CONTROL P6b-pass: NON-PRIME ODD EXTENSION F_9((t)), "
+        f"phi_1=(1+ty)^{{1/2}}, phi_2=i(1+ty)^{{1/2}}, dim_H = log_9(2) = {dim_h:.6f} < 1/2 ==="
+    )
+
+    # 1. Verify lc(phi_2') / lc(phi_1') = i generates F_9 = F_3[i]
+    gen_sub = {F9_ADD[a][F9_MUL[b][F9_I]] for a in range(3) for b in range(3)}
+    assert gen_sub == set(range(9)) and F9_MUL[F9_I][F9_I] == 2  # i^2 = -1 = 2 mod 3
+
+    # 2. Exact formal power-series depth-2 nonlinearity separation mod t^4 in (F_9[t]/(t^6))[y]/(y^3)
+    M_T = 6
+    R_ZERO = [0] * M_T
+    R_ONE = [1] + [0] * (M_T - 1)
+    R_T = [0, 1] + [0] * (M_T - 2)
+
+    def r_add(a, b):
+        return [F9_ADD[a[k]][b[k]] for k in range(M_T)]
+
+    def r_sub(a, b):
+        return [F9_SUB[a[k]][b[k]] for k in range(M_T)]
+
+    def r_mul(a, b):
+        return f9_poly_mul(a, b, M_T)
+
+    def r_inv(a):
+        return f9_poly_inv(a, M_T)
+
+    def ry_mul(P, Q):
+        out = [R_ZERO[:] for _ in range(3)]
+        for i in range(3):
+            for j in range(3 - i):
+                out[i + j] = r_add(out[i + j], r_mul(P[i], Q[j]))
+        return out
+
+    def ry_inv(P):
+        inv0 = r_inv(P[0])
+        neg_inv0 = r_sub(R_ZERO, inv0)
+        res = [inv0, R_ZERO[:], R_ZERO[:]]
+        for k in range(1, 3):
+            s = R_ZERO[:]
+            for i in range(1, k + 1):
+                s = r_add(s, r_mul(P[i], res[k - i]))
+            res[k] = r_mul(neg_inv0, s)
+        return res
+
+    def f9_sqrt_ser(Y):
+        rhs = [r_add(R_ONE, r_mul(R_T, Y[0])), r_mul(R_T, Y[1]), r_mul(R_T, Y[2])]
+        U = [R_ONE[:], R_ZERO[:], R_ZERO[:]]
+        for _ in range(5):
+            Q = ry_mul(rhs, ry_inv(U))
+            U = [[F9_MUL[2][F9_ADD[U[k][j]][Q[k][j]]] for j in range(M_T)] for k in range(3)]
+        assert ry_mul(U, U) == rhs
+        return U
+
+    def apply_p6b_ser(Y, mult):
+        U = f9_sqrt_ser(Y)
+        return [[F9_MUL[mult][c] for c in U[k]] for k in range(3)]
+
+    def poly_val(a):
+        for k, c in enumerate(a):
+            if c != 0:
+                return k
+        return None
+
+    def f9_nonlin_at_0(Phi):
+        v = poly_val(Phi[1])
+        num = [F9_MUL[2][c] for c in Phi[2][v:]] + [0] * v
+        den = Phi[1][v:] + [0] * v
+        return r_mul(num, r_inv(den))[:M_T - v]
+
+    Y_id = [R_ZERO[:], R_ONE[:], R_ZERO[:]]
+    phi1_s = apply_p6b_ser(Y_id, 1)
+    phi2_s = apply_p6b_ser(Y_id, F9_I)
+    assert poly_val(phi1_s[1]) == 1 and poly_val(phi2_s[1]) == 1
+    lc_ratio = F9_MUL[phi2_s[1][1]][F9_INV[phi1_s[1][1]]]
+    assert lc_ratio == F9_I
+    n1_1 = f9_nonlin_at_0(phi1_s)
+    n1_2 = f9_nonlin_at_0(phi2_s)
+    assert n1_1[:4] == [0, 1, 0, 0] and n1_2[:4] == [0, 1, 0, 0]
+    n2_11 = f9_nonlin_at_0(apply_p6b_ser(phi1_s, 1))
+    n2_12 = f9_nonlin_at_0(apply_p6b_ser(phi2_s, 1))
+    diff_d2 = [F9_SUB[n2_11[k]][n2_12[k]] for k in range(4)]
+    assert poly_val(diff_d2) == 2 and any(diff_d2)
+    print(
+        f"  [P6b-Alg] lc(phi_2')/lc(phi_1') = i (generates F_9); "
+        f"depth-1 N(phi_1)(0)==N(phi_2)(0)==t; "
+        f"depth-2 N(phi_1 o phi_1)-N(phi_1 o phi_2) mod t^4 = {diff_d2} (v_t=2, coeff 2-2i = 2+i)"
+    )
+
+    # 3. Exact full multidimensional FFT over F_9[t]/(t^m) = F_3^{2m} for m = 2..6
+    def eval_p6b(y, branch, m):
+        u = f9_sqrt_1_plus_ty(y, m)
+        return u if branch == 1 else [F9_MUL[F9_I][c] for c in u]
+
+    scales = []
+    max_eq = []
+    max_bias = []
+    w_bias = (0.25, 0.75)
+    for m in [2, 3, 4, 5, 6]:
+        pts = [([0] * m, 1.0, 1.0)]
+        for _ in range(m):
+            pts = (
+                [(eval_p6b(y, 1, m), we * 0.5, wb * w_bias[0]) for y, we, wb in pts]
+                + [(eval_p6b(y, 2, m), we * 0.5, wb * w_bias[1]) for y, we, wb in pts]
+            )
+        if m == 4:
+            pts2 = [[1, F9_I, 0, 0]]
+            for _ in range(m):
+                pts2 = [eval_p6b(y, 1, m) for y in pts2] + [eval_p6b(y, 2, m) for y in pts2]
+            assert sorted(z for z, _, _ in pts) == sorted(pts2), "Seed independence failed on P6b-pass!"
+
+        arr_eq = np.zeros([3] * (2 * m), dtype=np.float64)
+        arr_bias = np.zeros([3] * (2 * m), dtype=np.float64)
+        for z, we, wb in pts:
+            idx = []
+            for c in z:
+                idx.append(c % 3)
+                idx.append(c // 3)
+            tidx = tuple(idx)
+            arr_eq[tidx] += we
+            arr_bias[tidx] += wb
+        assert int(np.sum(arr_eq > 0)) == 2 ** m
+        assert abs(float(arr_eq.sum()) - 1.0) < 1e-12
+        assert abs(float(arr_bias.sum()) - 1.0) < 1e-12
+
+        mask = np.ones((3, 3), dtype=bool)
+        mask[0, 0] = False
+        fft_eq = np.abs(np.fft.fftn(arr_eq))
+        fft_bias = np.abs(np.fft.fftn(arr_bias))
+        mx_eq = float(np.max(fft_eq[..., mask]))
+        mx_bias = float(np.max(fft_bias[..., mask]))
+
+        # Cross-check exact trace character sum at m = 2: chi(xi*z) = exp(2*pi*i/3 * Tr_{F_9/F_3}(res(xi*z)))
+        if m == 2:
+            omega3 = np.exp(2j * math.pi / 3.0)
+            direct_mx = 0.0
+            for xi0 in range(9):
+                for xi1 in range(1, 9):
+                    s_val = 0j
+                    for z, we, _ in pts:
+                        res_f9 = F9_ADD[F9_MUL[xi0][z[0]]][F9_MUL[xi1][z[1]]]
+                        tr = (2 * (res_f9 % 3)) % 3
+                        s_val += we * (omega3 ** tr)
+                    if abs(s_val) > direct_mx:
+                        direct_mx = abs(s_val)
+            assert abs(direct_mx - mx_eq) < 1e-12, f"Direct F_9 trace FFT mismatch: {direct_mx} vs {mx_eq}"
+
+        scales.append(m * math.log(9))
+        max_eq.append(mx_eq)
+        max_bias.append(mx_bias)
+        print(
+            f"  m={m} (|xi|_t = 9^{m} = {9**m:6d}): support={2**m:2d} (2^{m}), "
+            f"eq(0.5,0.5) max|mu_hat|={mx_eq:.6f}, biased(0.25,0.75) max|mu_hat|={mx_bias:.6f}"
+        )
+
+    slope_eq = fit_decay_slope(scales, max_eq)
+    slope_eq_tail = fit_decay_slope(scales[1:], max_eq[1:])
+    slope_bias = fit_decay_slope(scales, max_bias)
+    print(
+        f"  [P6b-pass] Seed-independence verified at m=4; exact F_9-trace FFT verified at m=2; "
+        f"eq delta_hat(m=2..6)={slope_eq:.5f} (m=3..6: {slope_eq_tail:.5f}); "
+        f"biased(0.25,0.75) delta_hat(m=2..6)={slope_bias:.5f}"
+    )
+    assert max_eq[-1] < 0.42 and slope_eq > 0.05 and slope_eq_tail > 0.07
+    for i in range(len(max_bias) - 1):
+        assert max_bias[i] > max_bias[i + 1], f"P6b-pass biased maxima did not strictly decay: {max_bias}"
+    assert max_bias[-1] < 0.68 and slope_bias > 0.035
+
+    # --- P6b-fail: Sharp Twisted-Trapped Nonlinear Quadratic f(z) = t^{-1} z(z - i) over F_9((t)) ---
+    print(
+        f"\n=== CONTROL P6b-fail: SHARP TWISTED-TRAPPED QUADRATIC OVER F_9((t)), "
+        f"f(z) = t^{{-1}} z(z - i), dim_H = log_9(2) = {dim_h:.6f} ==="
+    )
+    for m in [2, 3, 4, 5]:
+        pts = [[0] * m]
+        for _ in range(m):
+            pts = [solve_f9_twisted_quad_branch(y, r, m) for y in pts for r in (0, F9_I)]
+        if m == 4:
+            # Even starting from seed y = 1 (OUTSIDE i*F_3[[i*t]]), level-m Julia set lands inside i*F_3[[i*t]]/(t^m)!
+            pts2 = [[1] + [0] * (m - 1)]
+            for _ in range(m):
+                pts2 = [solve_f9_twisted_quad_branch(y, r, m) for y in pts2 for r in (0, F9_I)]
+            assert sorted(pts) == sorted(pts2), "Seed independence failed on P6b-fail!"
+
+        # Verify EVERY point lies in twisted subring coset i * F_3[[i*t]]/(t^m):
+        # coeff of t^k lies in i^{k+1} * F_3 => k even: a==0 ({0, i, 2i}); k odd: b==0 ({0, 1, 2}).
+        for z in pts:
+            for k, c in enumerate(z):
+                if (k & 1) == 0:
+                    assert (c % 3) == 0, f"Point escaped i*F_3[[i*t]] at even k={k}: c={c}"
+                else:
+                    assert (c // 3) == 0, f"Point escaped i*F_3[[i*t]] at odd k={k}: c={c}"
+
+        arr = np.zeros([3] * (2 * m), dtype=np.float64)
+        for z in pts:
+            idx = []
+            for c in z:
+                idx.append(c % 3)
+                idx.append(c // 3)
+            arr[tuple(idx)] += 1.0
+        arr /= len(pts)
+        assert int(np.sum(arr > 0)) == 2 ** m
+
+        fft = np.abs(np.fft.fftn(arr))
+        mask = np.ones((3, 3), dtype=bool)
+        mask[0, 0] = False
+        shell = fft[..., mask]
+        mx = float(np.max(shell))
+        unit_cnt = int(np.sum(np.abs(shell - 1.0) < 1e-9))
+        assert abs(mx - 1.0) < 1e-12, f"Twisted-trapped quadratic must have exact unit peak, got {mx}"
+        assert unit_cnt == 2 * (3 ** (m - 1)), f"Expected 2*3^(m-1) unit peaks, got {unit_cnt}"
+        print(
+            f"  m={m} (|xi|_t = 9^{m} = {9**m:5d}): support={2**m:2d} (2^{m}), "
+            f"in i*F_3[[i*t]]/(t^{m})=EXACT, max|mu_hat|={mx:.6f}, unit_peaks={unit_cnt} (2*3^{m-1})"
+        )
+    print(
+        "  [P6b-fail] Seed-independence verified at m=4 (even from seed y=1); "
+        "100% of Julia points trapped in i*F_3[[i*t]]/(t^m); EXACT unit peaks (zero Fourier decay) at every shell!"
+    )
+
+
 def main():
     t0 = time.time()
     run_ring_flattening_litmus()
@@ -1634,6 +2196,8 @@ def main():
     run_p3_char2_f8_litmus()
     run_p4_subhalf_f7_litmus()
     run_p5_char2_f16_litmus()
+    run_p6a_unequal_nonahlfors_f5_litmus()
+    run_p6b_f9_twisted_litmus()
     run_drinfeld_obstructions()
     print(f"\nALL_CHARP_DUAL_LITMUS_CHECKS_PASSED in {time.time() - t0:.2f}s")
 

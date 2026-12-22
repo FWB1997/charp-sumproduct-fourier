@@ -9,6 +9,10 @@ public import CharpSumProduct.Kneser
 public import CharpSumProduct.Mann
 public import CharpSumProduct.SubHalfEngine
 public import CharpSumProduct.SubHalfConcrete
+public import CharpSumProduct.SubHalfStep1Measure
+public import CharpSumProduct.SubHalfTreeBridge
+public import CharpSumProduct.DrinfeldAndTreePruning
+public import CharpSumProduct.SubHalfUnconditional
 public import CharpSumProduct.TadicNormalityAE
 
 /-!
@@ -18,7 +22,7 @@ Root module for the Lean 4.36.0 formalization accompanying
 *Discretized Sum-Product Beyond the Parseval Threshold, Positive-Characteristic $L^2$-Flattening,
 and Nonlinear Fourier Decay over $\mathbb{F}_q((t))$*.
 
-All 10 submodules compile cleanly under the Lean 4.36 module system with `autoImplicit = false`,
+All 14 submodules compile cleanly under the Lean 4.36 module system with `autoImplicit = false`,
 `relaxedAutoImplicit = false`, zero `sorry`s, zero warnings, and zero custom axioms. Below we
 execute `#print axioms` across all flagship exported theorems to certify that every single result
 depends strictly on Lean's standard axioms `[propext, Classical.choice, Quot.sound]`.
@@ -156,3 +160,48 @@ depends strictly on Lean's standard axioms `[propext, Classical.choice, Quot.sou
 #print axioms CharpSumProduct.TadicNormalityAE.tadic_weyl_l2_variance_bound
 #print axioms CharpSumProduct.TadicNormalityAE.tadic_weyl_ae_tendsto_zero
 #print axioms CharpSumProduct.TadicNormalityAE.tadic_normal_all_cylinders_ae
+
+-- 11. SubHalfStep1Measure.lean: Unconditional GGMT PFR, two-set BSG, double CS & Step 1 front-half
+#print axioms CharpSumProduct.ggmt_pfr_proved
+#print axioms CharpSumProduct.two_set_bsg_card
+#print axioms CharpSumProduct.double_cs_extract_Bstar
+#print axioms CharpSumProduct.measure_flattening_failure_to_step1_sets
+
+-- 12. SubHalfTreeBridge.lean: Admissible quotient tree bridge, Frostman active-val density & Cor 1.7 bounds
+#print axioms CharpSumProduct.finrank_subfield_mul_finrank_eq
+#print axioms CharpSumProduct.isAdmissibleTreeParam_iff_finrank_rel
+#print axioms CharpSumProduct.isAdmissibleTreeParam_iff_finrank_zmod
+#print axioms CharpSumProduct.isAdmissibleTreeParam_iff_finrank_div
+#print axioms CharpSumProduct.isQuotientTwistedTree_iff_of_max_activeVal
+#print axioms CharpSumProduct.quotientTree_avoidance_imp_addSubgroup_closure_top
+#print axioms CharpSumProduct.frostman_sigma_imp_activeVal_density
+#print axioms CharpSumProduct.frostman_sigma_imp_M_star_lower_bound
+#print axioms CharpSumProduct.quotientTree_proj_card_bound
+#print axioms CharpSumProduct.cor1_7a_quotientTree_mass_bound
+#print axioms CharpSumProduct.cor1_7a_quotientTree_mass_bound_half
+#print axioms CharpSumProduct.regularBranching_quotientTree_proj_card_bound
+#print axioms CharpSumProduct.cor1_7b_regularBranching_quotientTree_mass_bound
+
+-- 13. DrinfeldAndTreePruning.lean: Prop 1.2 full Frostman, Drinfeld Ore-Moore contrast & ultrametric tree pruning
+#print axioms CharpSumProduct.twistedSharpModule_uniform_frostman
+#print axioms CharpSumProduct.twistedSubring_units_uniform_frostman_sharp
+#print axioms CharpSumProduct.twistedSubring_units_uniform_frostman
+#print axioms CharpSumProduct.oreMoorePoly_isQLinearPoly
+#print axioms CharpSumProduct.oreMoorePoly_F_linear
+#print axioms CharpSumProduct.oreMoorePoly_additive
+#print axioms CharpSumProduct.oreMoorePoly_derivative_const
+#print axioms CharpSumProduct.oreMoorePoly_second_derivative_eq_zero
+#print axioms CharpSumProduct.oreMoorePoly_char2_hasseDeriv_three_eq_zero
+#print axioms CharpSumProduct.addSubgroup_uniform_dft_zero_or_one
+#print axioms CharpSumProduct.proper_addSubgroup_has_nonzero_unit_dft_peak
+#print axioms CharpSumProduct.tree_pruning_uniform_bound
+#print axioms CharpSumProduct.tree_pruning_alternating_node_bound
+#print axioms CharpSumProduct.tree_pruning_alternating_bound
+#print axioms CharpSumProduct.prime_field_non_trapping_iff_val_diff_gcd_one
+#print axioms CharpSumProduct.char2_frobenius_odd_d_tree_pullback
+
+-- 14. SubHalfUnconditional.lean: 100% unconditional Theorems 1.5, Corollaries 1.7(a)-(b) & Theorem 1.8
+#print axioms CharpSumProduct.theorem1_5_subhalf_asymmetric_l2_flattening
+#print axioms CharpSumProduct.corollary1_7a_unconditional_subhalf_flattening
+#print axioms CharpSumProduct.corollary1_7b_regular_branching_subhalf_flattening
+#print axioms CharpSumProduct.theorem1_8_subhalf_multilinear_expSum_decay

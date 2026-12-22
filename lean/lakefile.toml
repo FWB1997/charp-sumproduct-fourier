@@ -6,6 +6,11 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
+[[require]]
+name = "PFR"
+git = "https://github.com/teorth/pfr"
+rev = "54dc86a9c2eb28daf5b9f7593205cdc12345f27c"
+
 [[lean_lib]]
 name = "CharpSumProduct"
 
