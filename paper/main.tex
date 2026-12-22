@@ -1,0 +1,1013 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1.1in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\Can}{C^{\mathrm{an}}}
+\newcommand{\dimH}{\dim_{\mathrm{H}}}
+\newcommand{\dimF}{\dim_{\mathrm{F}}}
+\newcommand{\boxplusm}{\boxplus}
+\newcommand{\boxminusm}{\boxminus}
+
+\title[Sum-Product Beyond Parseval and Nonlinear Fourier Decay over $\FF_q((t))$]{Discretized Sum-Product Beyond the Parseval Threshold,\\ Positive-Characteristic $L^2$-Flattening,\\ and Nonlinear Fourier Decay over $\FF_q((t))$}
+
+\author{FWB1997 (with Gemini 4 Neon)}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We establish a positive-characteristic discretized sum-product and asymmetric $L^2$-flattening theory in the truncated local rings $R_m = \FF_q[[t]]/(t^m)$ ($q = p^f$) that operates unconditionally across the entire Frostman range $\kappa_\nu, \kappa_\sigma \in (0, 1)$, shattering the elementary Parseval barrier $\kappa_\nu + \kappa_\sigma = 1$ without recourse to characteristic-$0$ Lie algebras, $p$-adic exponentials, or $\mathrm{SL}_2$ escape-from-subvarieties.
+
+First, we establish an elementary five-line supercritical Parseval flattening bound for $\kappa_\nu + \kappa_\sigma > 1$ with explicit exponent $\Delta\eta/2$ ($\Delta = \kappa_\nu + \kappa_\sigma - 1$) and prove that the threshold $\kappa_\nu + \kappa_\sigma = 1$ is pointwise sharp across the full twisted subring family $R^{(d,e,\gamma)} = \FF_{p^e}[[\gamma t^d]]/(t^m)$ ($d \ge 1$, $e \mid f$, $df/e \ge 2$, $\gamma \in \FF_q^\times$). Second, below the Parseval wall ($\kappa_\nu + \kappa_\sigma \le 1$, arbitrarily small $\kappa_\nu, \kappa_\sigma > 0$), we combine the bounded-torsion Polynomial Freiman--Ruzsa theorem of Gowers--Green--Manners--Tao (\cite{GGMT24}) with a constant-$1$ direct-sum fiber lemma (preserving zero-divisor density), a two-line product-of-differences submodularity inequality valid for arbitrary zero-divisors, a quantitative finite-scale Kneser--Mann theorem on $[0, m)$ with linear summand count $r = O(1/\kappa_\sigma)$, and a monotone ratio-subfield stabilizer chain to prove asymmetric $L^2$-flattening and multilinear exponential-sum decay whenever $\sigma$ avoids the unit-invariant twisted valuation-periodic tree family $\mathcal{T}^*_{d,e,\gamma}(L_0)$ with exponent $\varepsilon_T > 0$ (which holds automatically whenever $\kappa_\sigma > \max(1/2, \max_{e \mid f,\, e < f} e/f)$---with $\max\emptyset = 0$ when $f = 1$---for arbitrary $\kappa_\nu > 0$, or for regularly branching prime-field Cantor measures of arbitrarily small dimension).
+
+Applying these engines to harmonic analysis on $K = \FF_q((t))$, we establish: (i) unconditional power-law Fourier decay for high-dimension nonlinear expanding analytic Markov IFS and hyperbolic polynomials in \emph{every} characteristic $p \ge 2$, including wild characteristic $p = 2$ (e.g.\ $f(z) = t^{-1}(z^{2^f - 1} + 1)$ over $\FF_{2^f}((t))$ for all $f \ge 3$), governed by a Frobenius-twisted Hasse--Schmidt nonlinearity cocycle $\widetilde{N}(\phi) = D^{(3)}\phi / \phi'$ when $p = 2$; (ii) unconditional sub-half power-law Fourier decay for multiplicative convolutions of regularly branching $t$-adic Cantor measures of arbitrarily small positive Hausdorff dimension (e.g.\ $\dimH = \log_7 2 \approx 0.3562 < 1/2$); (iii) a sharp Drinfeld $\FF_q$-additive counterexample family $f_N(z) = t^{-(v_N + N)}\prod_{w \in W_N}(z - w)$ ($N \ge 3$, $W_N = \Span_{\FF_q}\{1, t^2, \dots, t^{N-1}\}$) demonstrating that polynomial degree $\ge 2$ does not imply nonlinearity in positive characteristic, producing Cantor Julia sets of dimension $(N-1)/N \in [2/3, 1)$ that escape every proper closed subfield and twisted subring $R^{(d,e,\gamma)}$ ($\gcd = 1$, $\FF_q \subset J(f_N)$) yet carry exact $\{0, 1\}$ Fourier spectra; and (iv) exact constant-$1$ $t$-adic shift normality (zero carry loss) and local-field Tomas--Stein restriction and Steinhaus interior corollaries. Selected algebraic, harmonic, supercritical Parseval, sub-half submodularity/graded-slice, Hasse--Schmidt cocycle, and end-to-end measure-theoretic almost-everywhere $t$-adic normality components are formally verified in Lean~4.36.0 with zero \texttt{sorry}s and zero custom axioms, with an explicit verification-boundary table distinguishing machine-verified theorems from paper-only analytic proofs.
+\end{abstract}
+
+\maketitle
+
+\noindent\textbf{AI Attribution and Transparency Statement.}
+The mathematical proofs, Lean~4.36.0 formalization, and deterministic numerical verification scripts in this work were developed primarily by Gemini~4~Neon under the direction, methodological supervision, and independent adversarial review protocol of human author \texttt{FWB1997}. Section~\ref{sec:lean} gives an explicit boundary table distinguishing unconditionally machine-verified theorems from paper-only analytic proofs and external classical inputs.
+
+\tableofcontents
+
+% ============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+% ============================================================================
+
+\subsection{Positive-Characteristic Obstacles to Discretized Sum-Product and Fourier Decay}
+
+The discretized sum-product theorem of Bourgain \cite{Bou10} and its subsequent $L^2$-flattening formulations \cite{SS24,BS23,BKS24} have revolutionized Fourier decay for fractal measures on $\RR^d$, establishing power-law Fourier decay $|\widehat{\mu}(\xi)| \le C|\xi|^{-\delta}$ for Gibbs measures of nonlinear expanding dynamical systems and self-conformal fractals. In the characteristic-$0$ non-Archimedean setting $\QQ_p$ and its finite extensions, discretized sum-product theorems have been established by Salehi Golsefidy \cite{SG20}, de Saxc\'e \cite{dS25}, and Shen \cite{She26}, while Riesz-product $s$-energy and Fourier dimension in $\QQ_p^n$ have been analyzed by Liu--Liao \cite{LL26}.
+
+When one passes to a positive-characteristic local field $K = \FF_q((t))$ ($q = p^f$, valuation ring $\OK = \FF_q[[t]]$, truncated finite local rings $R_m = \FF_q[[t]]/(t^m)$), four structural obstructions simultaneously break both the characteristic-$0$ sum-product engines and the Archimedean/characteristic-$0$ dynamical frameworks:
+\begin{enumerate}[label=\textup{(O\arabic*)}]
+  \item \textbf{Failure of characteristic-$0$ sum-product machinery.} In $\ZZ/p^m\ZZ$, multiplication by $p$ interacts with carries, and Salehi Golsefidy's $p$-adic sum-product theorem \cite{SG20} relies fundamentally on characteristic-$0$ Lie algebras, $p$-adic $\log/\exp$, and Zariski-density escape in characteristic $0$. In $R_m = \FF_q[[t]]/(t^m)$, the additive group is an elementary abelian $p$-group $(R_m, +) \cong \FF_p^{fm}$ with \emph{zero carries}, Frobenius $x \mapsto x^p$ creates infinite chains of proper closed subrings $\FF_{p^e}[[\gamma t^d]] \subsetneq \FF_q[[t]]$ ($d \ge 1$, $e \mid f$, $\gamma \in \FF_q^\times$), and Longo--Salehi Golsefidy \cite{LSG22} require square-free moduli in $\FF_p[t]$ rather than prime-power local rings $\FF_q[t]/(t^m)$.
+  \item \textbf{The Parseval wall $\kappa_\nu + \kappa_\sigma = 1$ and twisted subrings.} As we demonstrate in Theorem~\ref{thm:parseval} and Proposition~\ref{prop:sharp}, supercritical $L^2$-flattening ($\kappa_\nu + \kappa_\sigma > 1$) in $R_m$ admits a five-line elementary Parseval proof (the local-ring analogue of Garaev's $\kappa > 1/2$ threshold in $\FF_p$), whereas the exact threshold $\kappa_\nu + \kappa_\sigma = 1$ is saturated not only by the obvious Frobenius subrings $\FF_{p^e}[[t^d]]/(t^m)$ but also by \emph{twisted subrings} $R^{(d,e,\gamma)} = \FF_{p^e}[[\gamma t^d]]/(t^m)$ (such as $\FF_2[[\omega t]]/(t^m)$ inside $\FF_4[[t]]/(t^m)$, which has valuation $\gcd = 1$ and spans all of $\FF_4$ across degrees!). Shattering the $\kappa = 1/2$ wall for arbitrarily small $\kappa_\nu, \kappa_\sigma \in (0, 1)$ requires an inverse-structural argument sensitive to both valuation periodicity and twisted finite-field phases.
+  \item \textbf{Degeneration of derivatives in characteristic $2$ and wild Frobenius traps.} For every power series $\phi \in \FF_{2^f}((t))[[z]]$, the second derivative vanishes identically ($\phi'' \equiv 0$), annihilating the classical nonlinearity cocycle $N(\phi) = \phi''/\phi'$. Moreover, $\phi'(z)$ is always a power series in $z^2$, so derivative ratios $\phi'(z_1)/\phi'(z_2)$ of odd-parity-homogeneous polynomials such as $t^{-1}(z^3 + z^2 + z)$ land entirely inside the Frobenius subring $\FF_q[[t^2]]$.
+  \item \textbf{$\FF_q$-additive (Drinfeld) obstructions showing degree $\ge 2$ does not imply nonlinearity.} Over $\QQ_p$, a hyperbolic rational map of degree $\ge 2$ can never be locally analytically conjugate to an affine map because $\operatorname{char}(\QQ_p) = 0$ forces the Poincar\'e linearization map to be transcendental. Over $\FF_q((t))$, by contrast, hyperbolic polynomials of arbitrarily high degree $q^{N-1}$ such as the Drinfeld $\FF_q$-additive family $f_N(z) = t^{-(v_N+N)}\prod_{w \in W_N}(z - w)$ ($N \ge 3$) have \emph{constant} derivative $f_N'(z) \equiv t^{-N} \cdot (t^{-v_N} L_{W_N}'(0))$ and are globally $\FF_q$-linear! Their Cantor Julia sets have dimension $(N-1)/N \to 1$, contain $\FF_q$, satisfy $\gcd(v_t(J - J)) = 1$, and generate the entire local field $\FF_q((t))$, yet their equilibrium measures are Haar measures on closed additive subgroups and therefore exhibit zero Fourier decay.
+\end{enumerate}
+
+The closest prior work in positive-characteristic additive combinatorics is Longo--Salehi Golsefidy \cite{LSG22}, who study approximate subrings and super-approximation in $\mathrm{GL}_{n_0}(\FF_p(t))$ modulo admissible square-free ideals in $\FF_p[t]$ (and escape from approximate subrings in positive-characteristic local rings, extending \cite{SG20}). Our work differs from \cite{LSG22} in three technical respects: (1) we work directly in prime-power truncated local rings $R_m = \FF_q[[t]]/(t^m)$ via the bounded-torsion Polynomial Freiman--Ruzsa (PFR) theorem of Gowers, Green, Manners, and Tao \cite{GGMT24,GGMT25} (see also Liao \cite{Lia24}, Tao \cite{Tao09}, and Bloom \cite{Blo25} for $\FF_p[t]$), obtaining explicit polynomial flattening exponents $\varepsilon_{\mathrm{flat}}$ rather than qualitative or tower-type bounds; (2) we classify the exact finite-scale obstruction family in $R_m$---including twisted subrings $R^{(d,e,\gamma)}_m = \FF_{p^e}[[\gamma t^d]]/(t^m)$ and twisted valuation-periodic trees $\mathcal{T}^*_{d,e,\gamma}(L)$---via product-of-differences submodularity, quantitative finite-scale Kneser--Mann growth, and monotone ratio-subfield descent; and (3) we couple the flattening engine to characteristic-$p$ and wild characteristic-$2$ nonlinear dynamics via the Frobenius-twisted Hasse--Schmidt cocycle $\widetilde{N}(\phi) = D^{(3)}\phi/\phi'$.
+
+To maintain strict transparency regarding formal verification, our companion Lean~4.36.0 library falls into three explicitly demarcated tiers (detailed in Table~\ref{tab:lean-boundary}, Section~\ref{sec:lean}): \emph{(1) Unconditionally Lean-verified:} Theorem~\ref{thm:parseval}, Proposition~\ref{prop:sharp}, Lemmas~\ref{lem:fiber}--\ref{lem:prod-submod}, the algebraic stabilizer-chain/homomorphism-descent/graded-slice pillars of Theorem~\ref{thm:subhalf}, the multilinear harmonic bridge of Theorem~\ref{thm:multilinear}, Lemma~\ref{lem:hasse-cocycle}(a)--(d), and the full end-to-end measure-theoretic Corollary~\ref{cor:normality}; \emph{(2) Lean-verified conditional on classical Kneser \cite{Kne55}:} the finite-scale interval lift (\texttt{kneser\_mann\_interval\_lift}, with $\varepsilon_B = 0$ and Schnirelmann 1930 proved from scratch); and \emph{(3) Paper-only analytic/combinatorial steps:} Step~1 (BSG + GGMT PFR assembly) of Theorem~\ref{thm:subhalf}, the dynamical Gibbs decoupling and branch-lifting proofs of Theorems~\ref{thm:dynamics-supercrit}--\ref{thm:subhalf-dyn} and Proposition~\ref{prop:drinfeld}, and Corollary~\ref{cor:restriction}. Appendix~\ref{app:numerics} records companion finite-scale FFT checks illustrating the sharp transitions in Propositions~\ref{prop:sharp} and~\ref{prop:drinfeld} and Theorems~\ref{thm:parseval}--\ref{thm:subhalf-dyn}.
+
+\subsection{Notation and Harmonic Setup on $K = \FF_q((t))$ and $R_m = \FF_q[[t]]/(t^m)$}
+
+Let $p$ be a prime, $f \ge 1$, $q = p^f$, and $K = \FF_q((t))$ with normalized $t$-adic valuation $v_t : K^\times \to \ZZ$, ultrametric absolute value $|x|_t = q^{-v_t(x)}$ ($|0|_t = 0$), valuation ring $\OK = \FF_q[[t]]$, maximal ideal $t\OK$, and unit group $\OK^\times = \{x \in \OK : x_0 \neq 0\}$. For $m \ge 1$, let $R_m := \OK / t^m \OK \cong \FF_q[t]/(t^m)$ with canonical projection $\pi_m : \OK \to R_m$, unit group $R_m^\times$, and truncation projections $\pi_k : R_m \to R_k$ ($1 \le k \le m$). For a nonzero $x = \sum_{j=0}^{m-1} x_j t^j \in R_m$, write $v_t(x) := \min\{j < m : x_j \neq 0\}$ and leading coefficient $\lc(x) := x_{v_t(x)} \in \FF_q^\times$; we adopt the convention $v_t(0) := m$ in $R_m$.
+
+Fix the canonical residue additive character $\psi_K : K \to S^1 \subset \CC^\times$ defined by
+\begin{equation}\label{eq:char-K}
+  \psi_K\Bigl(\sum_{n \ge n_0} c_n t^n\Bigr) := \exp\!\left(\frac{2\pi i}{p}\Tr_{\FF_q/\FF_p}(c_{-1})\right),
+\end{equation}
+which satisfies $\psi_K|_{\OK} \equiv 1$ and has conductor $\OK$. On $R_m$, the induced canonical residue character $\psi_m : R_m \to S^1$ is given by $\psi_m(a) := \psi_K(t^{-m} a) = \exp\!\bigl(\frac{2\pi i}{p}\Tr_{\FF_q/\FF_p}(a_{m-1})\bigr)$, which is non-degenerate on $R_m$. For any finitely supported function $\nu : R_m \to \RR$, its discrete Fourier transform is $\widehat{\nu}(\xi) := \sum_{x \in R_m} \nu(x)\psi_m(\xi x)$, its $\ell^2$-norm squared is $\|\nu\|_2^2 := \sum_{x \in R_m} \nu(x)^2$, additive convolution is $(\nu_1 \boxplusm \nu_2)(z) := \sum_{x+y=z} \nu_1(x)\nu_2(y)$, and for $b \in R_m^\times$ the multiplicative pushforward is $(b\nu)(x) := \nu(b^{-1} x)$. For any non-negative sub-probability measure $\sigma$ on $R_m^\times$ and function $F : R_m^\times \to \RR$, we write $\mathbb{E}_{b \sim \sigma} F(b) := \sum_{b \in R_m^\times} \sigma(b) F(b)$ (without renormalizing by $\sigma(R_m^\times)$). For a Borel probability measure $\mu$ on $\OK$, its $K$-Fourier transform is $\widehat{\mu}(\xi) := \int_{\OK} \psi_K(\xi x)\,d\mu(x)$ ($\xi \in K$).
+
+\subsection{Statement of Main Results}
+
+We begin with our supercritical benchmark and its exact twisted-subring sharpness family.
+
+\begin{theorem}[Elementary Supercritical Parseval Flattening, $\kappa_\nu + \kappa_\sigma > 1$]\label{thm:parseval}
+Let $q = p^f$, $m \ge 1$, $\eta \in (0, 1)$, $\varepsilon > 0$, and $\kappa_\nu, \kappa_\sigma \in (0, 1)$ satisfy $\Delta := \kappa_\nu + \kappa_\sigma - 1 > 0$. Let $\nu$ be a non-negative sub-probability measure on $R_m$ \textup{(}$\sum_x \nu(x) \le 1$\textup{)} and $\sigma$ be a non-negative sub-probability measure on $R_m^\times$ \textup{(}$\sum_b \sigma(b) \le 1$\textup{)} satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\|\nu\|_2^2 \ge q^{-(1-\eta)m}$;
+  \item for every integer $k \in [\frac{\eta}{2}m, m]$ and every $a \in R_m$,
+  \[
+    \nu(a + t^k R_m) \le q^{-\kappa_\nu k + \varepsilon m} \qquad\text{and}\qquad \sigma(a + t^k R_m) \le q^{-\kappa_\sigma k + \varepsilon m}.
+  \]
+\end{enumerate}
+Then, unconditionally \textup{(}with no PFR input and no subring or tree hypothesis\textup{)},
+\begin{equation}\label{eq:parseval-bound}
+  \mathbb{E}_{b \sim \sigma}\,\|\nu \boxplusm (b\nu)\|_2^2 \le \Bigl(q^{-\frac{\eta}{2} m} + q^{-\frac{\Delta \eta}{2} m + 2\varepsilon m}\Bigr)\|\nu\|_2^2.
+\end{equation}
+\end{theorem}
+
+\begin{proposition}[Pointwise Sharpness Across the Twisted Subring Family]\label{prop:sharp}
+Let $q = p^f$, let $d \ge 1$ divide $m$, let $e \mid f$ satisfy $df/e \ge 2$, and let $\gamma \in \FF_q^\times$. Define the \emph{twisted subring}
+\begin{equation}\label{eq:twisted-subring}
+  R^{(d,e,\gamma)}_m := \left\{\sum_{j=0}^{m/d - 1} c_j (\gamma t^d)^j \in R_m : c_j \in \FF_{p^e}\right\} \subsetneq R_m,
+\end{equation}
+fix any $\FF_{p^e}$-hyperplane $W \subset \FF_q$ \textup{(}$\dim_{\FF_{p^e}} W = f/e - 1$\textup{)}, and define the complementary $R^{(d,e,\gamma)}_m$-submodule
+\begin{equation}\label{eq:twisted-module}
+  M^{(d,e,\gamma)}_m := \left\{\sum_{k=0}^{m-1} x_k t^k \in R_m : \forall j \in [0, m/d),\; x_{jd} \in \gamma^j W\right\} \subsetneq R_m.
+\end{equation}
+Then $R^{(d,e,\gamma)}_m$ is a subring of $R_m$ of density $\kappa_\sigma = \frac{e}{df}$, $M^{(d,e,\gamma)}_m$ is an $R^{(d,e,\gamma)}_m$-submodule of density $\kappa_\nu = 1 - \frac{e}{df}$ \textup{(}so $\kappa_\nu + \kappa_\sigma = 1$\textup{)}, and $\nu := \mathrm{Unif}(M^{(d,e,\gamma)}_m)$ with $\sigma := \mathrm{Unif}\bigl((R^{(d,e,\gamma)}_m)^\times\bigr)$ satisfies $\nu \boxplusm (b\nu) = \nu$ identically for every $b \in \operatorname{supp}(\sigma)$, hence $\mathbb{E}_{b\sim\sigma}\|\nu \boxplusm (b\nu)\|_2^2 / \|\nu\|_2^2 = 1$. Moreover, whenever $m \ge 2d$ \textup{(}or $p^e > 2$\textup{)}, $\nu$ and $\sigma$ satisfy the Frostman bounds of Theorem~\ref{thm:parseval}\textup{(i)--(ii)} with exponents $\kappa_\nu = 1 - \frac{e}{df}$, $\kappa_\sigma = \frac{e}{df}$, and $\varepsilon = O_{p,f,d}(1/m)$.
+\end{proposition}
+
+\begin{remark}
+When $f \ge 2$, $d = 1$, $e < f$, and $\gamma \in \FF_q^\times$ satisfies $\FF_{p^e}(\gamma) = \FF_q$ \textup{(}for instance $R_{\mathrm{tw}} = \FF_2[[\omega t]]/(t^m)$ inside $\FF_4[[t]]/(t^m)$, where $f/e = 2$ and $\kappa_\nu = \kappa_\sigma = 1/2$\textup{)}, the twisted subring $R^{(1,e,\gamma)}_m$ has density $\kappa_\sigma = e/f$, complementary module density $\kappa_\nu = 1 - e/f$, $\gcd\bigl(v_t(R^\times - R^\times)\bigr) = 1$, and leading coefficients spanning all of $\FF_q$ for $m \ge f/e$, yet it produces zero flattening. This demonstrates that any sharp sub-half theorem over $\FF_{p^f}[[t]]/(t^m)$ \textup{(}$f \ge 2$\textup{)} must account for twisted phases $\gamma^{v/d}$.
+\end{remark}
+
+To break past the $\kappa_\nu + \kappa_\sigma = 1$ wall for arbitrarily small $\kappa_\nu, \kappa_\sigma \in (0, 1)$, we introduce the exact finite-scale obstruction family.
+
+\begin{definition}[Twisted Valuation-Periodic Trees]\label{def:twisted-trees}
+Let $q = p^f$ and $1 \le L \le m$. For any triple $(d, e, \gamma)$ with $d \ge 1$, $e \mid f$, $df/e \ge 2$, and $\gamma \in \FF_q^\times$, define the \emph{twisted valuation-periodic tree family}
+\begin{equation}\label{eq:T-def}
+  \mathcal{T}_{d,e,\gamma}(L) := \Bigl\{E \subseteq R_m^\times : \forall b_1, b_2 \in E\text{ with }b_1 \neq b_2,\; v := v_t(b_1 - b_2) < L \implies d \mid v \text{ and } \lc(b_1 - b_2) \in \gamma^{v/d} \FF_{p^e}\Bigr\},
+\end{equation}
+and its unit-invariant coset family $\mathcal{T}^*_{d,e,\gamma}(L) := \{u E : u \in R_m^\times,\; E \in \mathcal{T}_{d,e,\gamma}(L)\}$. Note that every twisted subring $(R^{(d,e,\gamma)}_m)^\times$ lies in $\mathcal{T}_{d,e,\gamma}(L)$, and $\mathcal{T}^*_{d,e,\gamma}(L)$ is invariant under all unit multiplications $E \mapsto u E$ ($u \in R_m^\times$) as well as all translations $E \mapsto a + E$ preserving $R_m^\times$. When $q = p$ ($f = 1$), the only admissible parameters have $e = 1, d \ge 2$, and $\gamma^{v/d}\FF_p = \FF_p$ is independent of $\gamma \in \FF_p^\times$, so $\mathcal{T}^*_{d,1,\gamma}(L) = \mathcal{T}_{d,1,\gamma}(L) = \mathcal{T}_d(L) := \{E \subseteq R_m^\times : v_t(E - E) \cap [0, L) \subseteq d\ZZ\}$.
+\end{definition}
+
+Our flagship ring-theoretic breakthrough shatters the $\kappa = 1/2$ wall across the full range $\kappa_\nu, \kappa_\sigma \in (0, 1)$.
+
+\begin{theorem}[Sub-Half Asymmetric $L^2$-Flattening Beyond Parseval, $\kappa_\nu, \kappa_\sigma \in (0, 1)$]\label{thm:subhalf}
+Let $q = p^f$, let $\kappa_\nu, \kappa_\sigma, \eta \in (0, 1)$ be arbitrary \textup{(}in particular $\kappa_\nu + \kappa_\sigma \le 1$ is allowed\textup{)}, and let $\varepsilon_T > 0$ be any tree-avoidance exponent. Define explicit parameters
+\[
+  r_0 := \lceil 6/\kappa_\sigma \rceil, \quad r_1 := \lceil 3/\kappa_\sigma \rceil, \quad r_{\mathrm{tot}} := 2r_0 + 2r_1 + (f-1)(8r_0 + 1), \quad \delta_0 := \frac{\eta}{16(4 f r_0 + r_1 + 2f)}.
+\]
+There exist absolute constants $c_1, c_2, c_3, c_0 > 0$ and a threshold $m_0 = m_0(p, f, \kappa_\nu, \kappa_\sigma, \eta, \varepsilon_T)$ such that, setting
+\begin{equation}\label{eq:eps-flat-def}
+  \varepsilon_{\mathrm{flat}} := \min\!\left(c_1 \frac{\kappa_\nu \kappa_\sigma \eta^2}{f^2 p^3},\;\; c_2 \frac{\kappa_\sigma^3 \eta}{f},\;\; c_3 \varepsilon_T\right), \qquad \varepsilon_0 := c_0 \min\!\left(\frac{\kappa_\nu \eta}{p^3},\; \kappa_\sigma^2 \delta_0,\; \varepsilon_T\right),
+\end{equation}
+for all $m \ge m_0$ and all $0 < \varepsilon \le \varepsilon_0$, if $\nu$ on $R_m$ and $\sigma$ on $R_m^\times$ are non-negative sub-probability measures satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\|\nu\|_2^2 \ge q^{-(1-\eta)m}$ and $\nu(a + t^k R_m) \le q^{-\kappa_\nu k + \varepsilon m}$ for all $k \in [\frac{\eta}{8}m, m]$ and $a \in R_m$;
+  \item $\sigma(a + t^k R_m) \le q^{-\kappa_\sigma k + \varepsilon m}$ for all $k \in [1, m]$ and $a \in R_m$;
+  \item \textup{(Unit-invariant twisted tree non-concentration)} for every admissible triple $(d,e,\gamma)$ with $df/e \ge 2$ and every $E \in \mathcal{T}^*_{d,e,\gamma}(\lceil \delta_0 m \rceil)$, $\sigma(E) \le q^{-\varepsilon_T m}$,
+\end{enumerate}
+then
+\begin{equation}\label{eq:subhalf-bound}
+  \mathbb{E}_{b \sim \sigma}\,\|\nu \boxplusm (b\nu)\|_2^2 \le q^{-\varepsilon_{\mathrm{flat}} m}\,\|\nu\|_2^2.
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:subhalf} has two immediate automatic corollaries requiring \emph{zero} verification of condition~\textup{(iii)}.
+
+\begin{corollary}[Automatic Regimes Without Tree Assumptions]\label{cor:auto-subhalf}
+Adopting the convention $\max\emptyset = 0$ when $f = 1$, hypothesis~\textup{(iii)} of Theorem~\ref{thm:subhalf} holds automatically \textup{(}for $\varepsilon_0$ sufficiently small and $m$ large\textup{)} in both of the following sub-half regimes:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Unconditional asymmetric sub-half flattening)} Whenever $\kappa_\sigma > \tau_f := \max\!\bigl(\frac{1}{2}, \max_{e \mid f,\, e < f}\frac{e}{f}\bigr)$ and $\kappa_\nu \in (0, 1)$ is \emph{arbitrarily small} \textup{(}so $\kappa_\nu + \kappa_\sigma$ can be arbitrarily close to $1/2$\textup{)}, every $E \in \mathcal{T}^*_{d,e,\gamma}(L)$ satisfies $|\pi_L(E)| \le q^{\frac{e}{df} L + 1}$, yielding $\sigma(E) \le q^{-\varepsilon_T m}$ with $\varepsilon_T := \frac{1}{2}(\kappa_\sigma - \tau_f)\delta_0 > 0$.
+  \item \textup{(Regularly branching prime-field fractals of arbitrary dimension)} When $q = p$ and $\operatorname{supp}(\sigma)$ is a tree whose $t^k$-balls branch into at most $p^\beta$ sub-balls at level $k+1$ with $\beta < 2\kappa_\sigma$ \textup{(}in particular, any regular $N$-ary Cantor tree with $N \ge 2$, where $\beta = \kappa_\sigma = \log_p N < 2\kappa_\sigma$\textup{)}, every $E \in \mathcal{T}^*_d(L) = \mathcal{T}_d(L)$ \textup{(}$d \ge 2$\textup{)} satisfies $\sigma(E) \le p^{-(\kappa_\sigma - \beta/2)L + \varepsilon m + \min(\beta, 1)}$, yielding $\sigma(E) \le p^{-\varepsilon_T m}$ with $\varepsilon_T := \frac{1}{2}(\kappa_\sigma - \beta/2)\delta_0 > 0$.
+\end{enumerate}
+\end{corollary}
+
+Iterating Theorem~\ref{thm:subhalf} \textup{(}or Theorem~\ref{thm:parseval} in the supercritical regime\textup{)} with our Lean-verified constant-$1$ multilinear Cauchy--Schwarz bridge yields full sub-half multilinear exponential-sum decay.
+
+\begin{theorem}[Sub-Half Multilinear Exponential Sums over $R_m$]\label{thm:multilinear}
+Let $q = p^f$, let $\kappa_0 \in (0, 1)$ be arbitrary, and let $\varepsilon_T > 0$. Set $\eta := \kappa_0 / 3$ and let $\delta_0 := \delta_0(\kappa_0, \kappa_0, \kappa_0/3, f)$ and $\varepsilon_{\mathrm{flat}} = \varepsilon_{\mathrm{flat}}(p, f, \kappa_0, \kappa_0, \kappa_0/3, \varepsilon_T) > 0$ be the parameters of Theorem~\ref{thm:subhalf}. Then for $k := \lceil (1 - \kappa_0/3)/\varepsilon_{\mathrm{flat}} \rceil$ \textup{(}or $k = \lceil (1 - \kappa_0/3)/(\Delta\kappa_0/8) \rceil$ via Theorem~\ref{thm:parseval} when $\kappa_0 > 1/2$, independent of $\varepsilon_T$\textup{)}, sufficiently small $\varepsilon_0 > 0$, all sufficiently large $m$, and all $0 < \varepsilon \le \varepsilon_0$: if $\mu_0, \mu_1$ are sub-probability measures on $R_m$ and $\sigma_1, \dots, \sigma_k$ are sub-probability measures on $R_m^\times$ satisfying
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\mu_i(a + t^r R_m) \le q^{-\kappa_0 r + \varepsilon m}$ \textup{(}$i = 0, 1$\textup{)} and $\sigma_j(a + t^r R_m) \le q^{-\kappa_0 r + \varepsilon m}$ \textup{(}$1 \le j \le k$\textup{)} for all $r \in [1, m]$ and $a \in R_m$;
+  \item $\sigma_j(E) \le q^{-\varepsilon_T m}$ for every $1 \le j \le k$, every $(d,e,\gamma)$ with $df/e \ge 2$, and every $E \in \mathcal{T}^*_{d,e,\gamma}(\lceil \delta_0 m \rceil)$ \textup{(}automatically redundant if $\kappa_0 > 1/2$ by Theorem~\ref{thm:parseval}\textup{)},
+\end{enumerate}
+then for every unit frequency $\xi \in R_m^\times$,
+\begin{equation}\label{eq:multilinear-decay}
+  \left|\sum_{d, y \in R_m}\sum_{u_1, \dots, u_k \in R_m^\times} \mu_0(d)\,\mu_1(y)\Bigl(\prod_{j=1}^k \sigma_j(u_j)\Bigr)\,\psi_m\!\Bigl(\xi d y \prod_{j=1}^k u_j\Bigr)\right| \le q^{-\delta_{\mathrm{ml}} m}, \qquad \delta_{\mathrm{ml}} = \frac{\kappa_0}{2^{k+2}}.
+\end{equation}
+\end{theorem}
+
+We now turn to our dynamical and harmonic-analytic applications over $K = \FF_q((t))$. For a $K$-analytic map $\phi(z) = \sum_{n \ge 0} a_n (z - z_0)^n$ with $\phi'(z) \neq 0$, denote its Hasse--Schmidt derivatives by $D^{(j)}\phi(z) = \sum_{n \ge j} \binom{n}{j} a_n (z - z_0)^{n-j}$. We define the characteristic-sensitive \emph{nonlinearity cocycle} by
+\begin{equation}\label{eq:nonlin-def}
+  N(\phi) := \frac{\phi''}{\phi'} \quad (p \ge 3), \qquad\qquad \widetilde{N}(\phi) := \frac{D^{(3)}\phi}{\phi'} \quad (p = 2).
+\end{equation}
+When $p = 2$, $\widetilde{N}$ satisfies the \emph{Frobenius-twisted cocycle identity} $\widetilde{N}(f \circ g) = \widetilde{N}(g) + (\widetilde{N}(f) \circ g)(g')^2$ (Lemma~\ref{lem:hasse-cocycle}), is annihilated by all $\FF_2$-additive power series, and governs the exact Frobenius-square derivative similitude $|\phi'(z_1) - \phi'(z_2)|_t = |D^{(3)}\phi(z_0)|_t\,|z_1 - z_2|_t^2$ on balls $B(z_0, \rho)$.
+
+\begin{theorem}[Unconditional Power-Law Fourier Decay in Every Characteristic $p \ge 2$]\label{thm:dynamics-supercrit}
+Let $K = \FF_q((t))$ \textup{(}$q = p^f$, arbitrary prime $p \ge 2$\textup{)}, let $\Phi = \{\phi_a\}_{a \in \mathcal{A}}$ be a mixing finite $\Can$ expanding Markov IFS on $\OK$ satisfying the strong separation condition \textup{(}SSC\textup{)} with Cantor attractor $J \subset \OK$, and let $\mu$ be an Ahlfors $s$-regular \textup{(}or uniformly $s$-Frostman quasi-Bernoulli\textup{)} H\"older Gibbs measure on $J$ \textup{(}with $s = \dimH(J)$ for equilibrium measures\textup{)} and nonlinearity anti-concentration exponent $\kappa_1 > 0$ \textup{(}Lemma~\ref{lem:nonlin-ac}, which holds with $\kappa_1 > 0$ whenever $N(\phi_a)$ for $p \ge 3$, resp.\ $\widetilde{N}(\phi_a)$ for $p = 2$, is not a twisted coboundary on $J$\textup{)}. Suppose
+\begin{equation}\label{eq:supercrit-dyn-thresh}
+  s + \frac{\min(s, \kappa_1)}{4} > 1 \quad (p \ge 3), \qquad\qquad s + \frac{\kappa_1}{4} > 1 \quad (p = 2).
+\end{equation}
+Then there exist explicit constants $C, \delta > 0$ such that $|\widehat{\mu}(\xi)| \le C|\xi|_t^{-\delta}$ for all $\xi \in K \setminus \{0\}$. In particular, power-law Fourier decay holds \emph{unconditionally} for the Ahlfors-regular equilibrium measure $\mu_f$ of the hyperbolic polynomials:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Odd characteristic)} $f(z) = t^{-1}(z^{q-1} - 1)$ over $\FF_q((t))$ for every odd prime power $q \ge 5$ \textup{(}where $\kappa_1 = s = \log_q(q-1) > 4/5$, e.g.\ $q = 5$ gives $\frac{5}{4}\log_5 4 \approx 1.0767 > 1$\textup{)};
+  \item \textup{(Wild characteristic $p = 2$)} $f(z) = t^{-1}(z^{2^f - 1} + 1)$ over $\FF_{2^f}((t))$ for every $f \ge 3$ \textup{(}where $\kappa_1 = s/2$, $s = \log_{2^f}(2^f - 1) > 8/9$, e.g.\ $q = 8$ gives $\frac{9}{8}\log_8 7 \approx 1.0528 > 1$, completely immune to the Frobenius derivative trap $\phi_{\mathbf{w}}' \in t^L \FF_q[[t^2]]$\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sub-Half Power-Law Fourier Decay at Arbitrarily Small Dimension $\dimH > 0$]\label{thm:subhalf-dyn}
+Let $q = p^f$ and let $\kappa_0 \in (0, 1)$ be arbitrarily small.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Sub-half multiplicative convolutions of regular $t$-adic Cantor measures)} Assume $q \ge 3$. Let $D_j \subset \FF_q^\times$ be digit alphabets with $|D_j| \ge 2$ and $\log_q |D_j| \ge \kappa_0$ such that $D_j - D_j$ is not contained in any translate of a one-dimensional $\FF_{p^e}$-line $u \FF_{p^e}$ \textup{(}$e \mid f, e < f, u \in \FF_q^\times$; vacuous whenever $q = p$ is prime\textup{)}. Set $c_D := \min_j\bigl(-\log_q(1 - |D_j|^{-1})\bigr) > 0$, $\varepsilon_T := \frac{1}{2}\min(\frac{\kappa_0}{2}, c_D)\delta_0(\kappa_0, \kappa_0, \kappa_0/3, f) > 0$, and let $k = k(p, f, \kappa_0, \varepsilon_T)$ be as in Theorem~\ref{thm:multilinear}. For any $\kappa_0$-Frostman measures $\mu_0, \mu_1$ on $\OK$ and i.i.d.\ digit Cantor measures $\sigma_1, \dots, \sigma_k$ on $\OK^\times$ with alphabets $D_j$, the multiplicative convolution $\mu := \mu_0 \boxtimes \sigma_1 \boxtimes \cdots \boxtimes \sigma_k \boxtimes \mu_1$ satisfies $|\widehat{\mu}(\xi)| \le C|\xi|_t^{-\delta}$ for all $\xi \in K \setminus \{0\}$. In particular, over $\FF_7((t))$, the binary Cantor alphabet $D = \{1, 2\}$ \textup{(}$\dimH = \log_7 2 \approx 0.3562 < 1/2$\textup{)} produces power-law Fourier decay far below the Parseval threshold.
+  \item \textup{(Conditional sub-half nonlinear IFS)} Let $\Phi$ be a mixing $\Can$ expanding Markov IFS over $\FF_q((t))$ \textup{(}SSC\textup{)} with Ahlfors $s$-regular H\"older Gibbs measure $\mu$ \textup{(}$s > 0$ arbitrary\textup{)} such that $\mathcal{N}_p(\phi_a)$ is not a twisted coboundary \textup{(}giving all-scales Frostman exponent $\kappa_\sigma > 0$ via Section~\ref{sec:dynamics}\textup{)}. If, conditional on the odd blocks $\mathbf{w}_{\mathrm{odd}}$, the normalized merged block-derivative laws $\widetilde{X}_j(\mathbf{w}_{2j})$ satisfy the twisted-tree non-concentration bound $\mathbb{P}(\widetilde{X}_j \in E \mid \mathbf{w}_{\mathrm{odd}}) \le q^{-\varepsilon_T m}$ uniformly for all $E \in \mathcal{T}^*_{d,e,\gamma}(\lceil \delta_0 m \rceil)$ and some fixed $\varepsilon_T > 0$, then $|\widehat{\mu}(\xi)| \le C|\xi|_t^{-\delta}$ for all $\xi \in K \setminus \{0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Two Genuine Positive-Characteristic Obstructions Below $\dimH = 1/2$]\label{rem:charp-frontiers}
+Removing the explicit tree-avoidance assumption in Theorem~\ref{thm:subhalf-dyn}(b) for general low-dimension nonlinear IFS over $\FF_q((t))$ confronts two crisp, genuinely positive-characteristic phenomena uncovered in our analysis:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{The characteristic-$2$ Frobenius derivative trap:} For odd-parity-homogeneous char-$2$ polynomials such as $f_2(z) = t^{-1}(z^3 + z^2 + z)$, every multi-step derivative ratio $\phi_{\mathbf{w}}'(z_1)/\phi_{\mathbf{w}}'(z_2)$ lies identically in the Frobenius subring $\FF_q[[t^2]] \in \mathcal{T}_{2,f,1}$. Escaping $\FF_q[[t^2]]$ below the Parseval threshold requires mixed $t$-parity derivatives such as $f(z) = t^{-1}(z^5 + t z^3 + z^2 + z)$ over $\FF_{16}((t))$, whose derivative ratios satisfy $v_t(f'(z_1)/f'(z_2) - 1) = 2v_t(z_1 - z_2) + 1 \in \{3, 5, 7, \dots\}$ ($\gcd = 1$).
+  \item \emph{Non-closure of nonlinear valuation-periodic trees under quotients:} Unlike a subring, a general nonlinear valuation-periodic tree $E \in \mathcal{T}_2(L_0)$ (such as $\{1 + x + tx^2 : x \in t^2\FF_p[[t^2]]\}$) is not closed under $x_1/x_2$, so Cauchy--Schwarz ratio elimination $\widetilde{R}_{\mathbf{a},\mathbf{a}'}(y) = \widetilde{X}_j(\mathbf{a}\mathbf{b})/\widetilde{X}_j(\mathbf{a}'\mathbf{b})$ alone does not pull back $\mathcal{T}_d(L_0)$ to itself. Upgrading Theorem~\ref{thm:subhalf} from valuation-periodic trees to genuine subring cosets via bounded-degree polynomial combinations remains an attractive open problem.
+\end{enumerate}
+\end{remark}
+
+Next, we record the exact Drinfeld $\FF_q$-additive obstruction showing that polynomial degree $\ge 2$ together with non-subring containment does not imply nonlinearity or Fourier decay in positive characteristic.
+
+\begin{proposition}[Drinfeld $\FF_q$-Additive Obstruction to Degree-Based Nonlinearity]\label{prop:drinfeld}
+For every prime power $q$ and every integer $N \ge 3$, let $W_N := \Span_{\FF_q}\{1, t^2, t^3, \dots, t^{N-1}\} \subset \OK$, define the monic $\FF_q$-additive polynomial $L_{W_N}(z) := \prod_{w \in W_N}(z - w) \in \FF_q[t][z]$ of degree $q^{N-1}$ with $v_N := v_t(L_{W_N}'(0)) = \sum_{w \in W_N \setminus \{0\}} v_t(w)$, and set
+\[
+  f_N(z) := t^{-(v_N + N)}\,L_{W_N}(z) \in \FF_q((t))[z].
+\]
+Then $f_N$ is a hyperbolic polynomial of degree $q^{N-1} \ge 4$ with constant derivative $f_N'$ and compact Cantor Julia set $J(f_N) \subset \OK$ of Hausdorff dimension $\dimH(J(f_N)) = \frac{N-1}{N} \in [2/3, 1)$ that contains $\FF_q$, satisfies $\gcd\bigl(v_t(J(f_N) - J(f_N))\bigr) = 1$, generates all of $K = \FF_q((t))$ as a closed subfield, and escapes every proper twisted subring $R^{(d,e,\gamma)}$ \textup{(}$df/e \ge 2$\textup{)}---contrasting sharply with $N = 2$ \textup{(}$W_2 = \FF_q$, $f_2(z) = t^{-2}(z^q - z)$\textup{)}, where $J(f_2) = \FF_q[[t^2]]$ is trapped inside the Frobenius subfield $\FF_q((t^2))$. Nevertheless, $J(f_N)$ is a compact infinite-index $\FF_q$-linear subspace of $\OK$, its equilibrium measure $\mu_N$ is the Haar probability measure on $J(f_N)$, and
+\[
+  \widehat{\mu_N}(\xi) \in \{0, 1\} \quad \forall \xi \in K, \qquad \limsup_{|\xi|_t \to \infty} |\widehat{\mu_N}(\xi)| = 1.
+\]
+\end{proposition}
+
+Finally, we record the sharp harmonic-analytic consequences of power-law Fourier decay on $\FF_q((t))$.
+
+\begin{corollary}[Exact Constant-$1$ $t$-Adic DEL Normality]\label{cor:normality}
+Let $\mu$ be any Borel probability measure on $\OK = \FF_q[[t]]$ satisfying $|\widehat{\mu}(\xi)| \le C|\xi|_t^{-\delta}$ \textup{(}$\xi \in K \setminus \OK$\textup{)} for some $C, \delta > 0$. Following the Davenport--Erd\H{o}s--LeVeque mechanism \cite{DEL63}, for every cylinder $C(a_0, \dots, a_{n-1}) \subset \OK$, its indicator has exact $\ell^1$-Fourier norm equal to $1$ \textup{(}zero carry-induced $\log$-loss\textup{)}, the Weyl-sum $L^2(\mu)$-variance satisfies the uniform $O_\delta(1/N)$ bound
+\[
+  \int_{\OK} \left|\frac{1}{N}\sum_{k=0}^{N-1} \psi_K\bigl(\xi\,T_t^k(x)\bigr)\right|^2 d\mu(x) \le \frac{1}{N}\left(1 + \frac{2C}{1 - q^{-\delta}}\right) \qquad (\xi \in K \setminus \OK,\; N \ge 1),
+\]
+and $\mu$-almost every $x \in \OK$ is normal with respect to the $t$-adic shift $T_t\bigl(\sum_{j \ge 0} x_j t^j\bigr) = \sum_{j \ge 0} x_{j+1} t^j$.
+\end{corollary}
+
+\begin{corollary}[Local-Field Tomas--Stein Restriction and Steinhaus Interior]\label{cor:restriction}
+Let $\mu$ be a Borel probability measure on $\OK = \FF_q[[t]]$ with support $J := \operatorname{supp}(\mu)$ satisfying Frostman regularity $\mu(B(x, r)) \le C_s r^s$ \textup{(}$s \in (0, 1)$\textup{)} and power-law Fourier decay $|\widehat{\mu}(\xi)| \le C_\delta |\xi|_t^{-\delta}$ \textup{(}$\delta > 0$\textup{)}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Tomas--Stein restriction with endpoint)} For all $1 \le r \le p_0 := \frac{2(1 - s + \delta)}{2(1 - s) + \delta}$ and all Schwartz--Bruhat functions $g \in \mathcal{S}(K)$, $\|\widehat{g}\|_{L^2(\mu)} \le C_r \|g\|_{L^r(K)}$.
+  \item \textup{(Smooth self-convolutions and Steinhaus interior)} For every integer $m > 1/\delta$, the $m$-fold additive convolution $\mu^{*m}$ is absolutely continuous with respect to Haar measure on $K$ with H\"older continuous density $h_m \in \Lambda_{m\delta - 1}(K)$, and the $m$-fold sumset $J + \cdots + J$ contains a nonempty clopen ball.
+\end{enumerate}
+\end{corollary}
+
+% ============================================================================
+\section{Elementary Supercritical Parseval Flattening and Twisted Subrings}\label{sec:parseval}
+% ============================================================================
+
+We first prove Theorem~\ref{thm:parseval} in five elementary lines, and then establish Proposition~\ref{prop:sharp} showing that the $\kappa_\nu + \kappa_\sigma = 1$ boundary is saturated by the entire twisted subring family $R^{(d,e,\gamma)}_m$.
+
+\subsection{Quotient Character Compatibility and Proof of Theorem~\ref{thm:parseval}}
+
+For any $0 \le r < m$, let $k := m - r \in \{1, \dots, m\}$, and let $\pi_k : R_m \to R_k$ be the canonical truncation ring homomorphism. Any element $\xi \in R_m$ with $v_t(\xi) = r$ can be written uniquely as $\xi = t^r u$ for a unit $u \in R_k^\times$ lifted arbitrarily to $R_m^\times$ (the lift modulo $t^k$ is unique). For any $x \in R_m$, the coefficient of $t^{m-1}$ in $(t^r u) x$ equals the coefficient of $t^{k-1}$ in $u\,\pi_k(x)$. Hence
+\begin{equation}\label{eq:quot-char}
+  \psi_m(t^r u x) = \psi_k\bigl(u\,\pi_k(x)\bigr), \qquad \widehat{\nu}(t^r u) = \widehat{\pi_k\nu}(u),
+\end{equation}
+where $(\pi_k\nu)(y) := \sum_{\pi_k(x) = y} \nu(x)$ is the pushforward measure on $R_k$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:parseval}]
+By Parseval's identity on $R_m$ (with the non-degenerate character $\psi_m$) and the identities $\widehat{\nu \boxplusm (b\nu)}(\xi) = \widehat{\nu}(\xi)\widehat{\nu}(b\xi)$,
+\begin{equation}\label{eq:parseval-exp}
+  \mathbb{E}_{b \sim \sigma}\,\|\nu \boxplusm (b\nu)\|_2^2 = q^{-m} \sum_{\xi \in R_m} |\widehat{\nu}(\xi)|^2\,\mathbb{E}_{b \sim \sigma}\,|\widehat{\nu}(b\xi)|^2.
+\end{equation}
+Split the sum over $\xi \in R_m$ into two ranges according to $r := v_t(\xi)$ (with $v_t(0) := m$):
+
+\smallskip
+\noindent\emph{Range 1: Low frequencies $r > (1 - \eta/2)m$.}
+The ideal $t^{\lfloor (1-\eta/2)m \rfloor + 1} R_m$ has cardinality at most $q^{\eta m / 2}$. Since $\nu$ and $\sigma$ are sub-probability measures, $|\widehat{\nu}(\xi)| \le 1$ and $\mathbb{E}_{b\sim\sigma}|\widehat{\nu}(b\xi)|^2 \le 1$ everywhere. Together with hypothesis~(i), $\|\nu\|_2^2 \ge q^{-(1-\eta)m}$, this range contributes at most
+\[
+  q^{-m} \cdot q^{\frac{\eta}{2} m} = q^{-(1 - \frac{\eta}{2})m} \le q^{-\frac{\eta}{2} m}\,\|\nu\|_2^2.
+\]
+
+\smallskip
+\noindent\emph{Range 2: Medium and high frequencies $r \le (1 - \eta/2)m$.}
+Set $k := m - r \ge \frac{\eta}{2} m$ and write $\xi = t^r u$ with $u \in R_m^\times$. For every $b \in R_m^\times$, \eqref{eq:quot-char} gives $\widehat{\nu}(b\xi) = \widehat{\pi_k\nu}(\pi_k(b)\pi_k(u))$. Because $\pi_k(u) \in R_k^\times$, the map $\zeta \mapsto \zeta \pi_k(u)$ is a bijection on $R_k^\times$, so the pushforward $\sigma_{\xi}$ of $\sigma$ under $b \mapsto \pi_k(bu) \in R_k^\times$ satisfies
+\[
+  \max_{\zeta \in R_k^\times} \sigma_{\xi}(\zeta) = \max_{y \in R_k^\times} (\pi_k\sigma)(y) \le q^{-\kappa_\sigma k + \varepsilon m}
+\]
+by hypothesis~(ii). Consequently, applying Parseval's identity on $R_k$ and the $\ell^\infty$--$\ell^1$ bound on $\|\pi_k\nu\|_2^2$:
+\begin{align*}
+  \mathbb{E}_{b \sim \sigma}\,|\widehat{\nu}(b\xi)|^2
+  &= \sum_{\zeta \in R_k^\times} \sigma_\xi(\zeta)\,|\widehat{\pi_k\nu}(\zeta)|^2
+   \le q^{-\kappa_\sigma k + \varepsilon m} \sum_{\zeta \in R_k} |\widehat{\pi_k\nu}(\zeta)|^2 \\
+  &= q^{-\kappa_\sigma k + \varepsilon m}\cdot q^k\,\|\pi_k\nu\|_2^2
+   \le q^{(1-\kappa_\sigma)k + \varepsilon m}\,\Bigl(\max_{y \in R_k} (\pi_k\nu)(y)\Bigr)\sum_{y \in R_k} (\pi_k\nu)(y) \\
+  &\le q^{(1-\kappa_\sigma - \kappa_\nu)k + 2\varepsilon m}
+   = q^{-\Delta k + 2\varepsilon m} \le q^{-\frac{\Delta \eta}{2} m + 2\varepsilon m},
+\end{align*}
+where the last step uses $\Delta > 0$ and $k \ge \frac{\eta}{2}m$. Pulling this uniform bound out of the sum over Range~2 and extending the remaining sum to all $\xi \in R_m$ via Parseval ($q^{-m}\sum_{\xi \in R_m} |\widehat{\nu}(\xi)|^2 = \|\nu\|_2^2$) yields \eqref{eq:parseval-bound}.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:sharp} (Twisted Subring Sharpness)}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sharp}]
+Since $d \mid m$, let $n := m/d$. For $a = \sum_{j=0}^{n-1} c_j (\gamma t^d)^j$ and $b = \sum_{i=0}^{n-1} c'_i (\gamma t^d)^i$ in $R^{(d,e,\gamma)}_m$ with $c_j, c'_i \in \FF_{p^e}$, the Cauchy product satisfies
+\[
+  (ab)_{kd} = \sum_{i+j=k} (c_j \gamma^j)(c'_i \gamma^i) = \Bigl(\sum_{i+j=k} c_j c'_i\Bigr)\gamma^k \in \gamma^k \FF_{p^e},
+\]
+and $(ab)_r = 0$ for $d \nmid r$. Thus $R^{(d,e,\gamma)}_m$ is a subring of $R_m$ with $\dim_{\FF_{p^e}} R^{(d,e,\gamma)}_m = n = m/d$, hence $|R^{(d,e,\gamma)}_m| = p^{e m/d} = q^{\frac{e}{df} m}$ (density $\kappa_\sigma = \frac{e}{df}$).
+
+Similarly, if $b = \sum_{j=0}^{n-1} c_j \gamma^j t^{jd} \in R^{(d,e,\gamma)}_m$ ($c_j \in \FF_{p^e}$) and $x = \sum_{r=0}^{m-1} x_r t^r \in M^{(d,e,\gamma)}_m$ (so $x_{id} \in \gamma^i W$), then for every $k \in [0, n)$,
+\[
+  (bx)_{kd} = \sum_{j+i=k} c_j \gamma^j x_{id} \in \gamma^k \sum_{j+i=k} c_j W \subseteq \gamma^k W,
+\]
+because $W$ is an $\FF_{p^e}$-subspace of $\FF_q$. Hence $b \cdot M^{(d,e,\gamma)}_m \subseteq M^{(d,e,\gamma)}_m$, and when $b \in (R^{(d,e,\gamma)}_m)^\times$ multiplication by $b$ is bijective on $R_m$, forcing $b \cdot M^{(d,e,\gamma)}_m = M^{(d,e,\gamma)}_m$. Counting $\FF_{p^e}$-dimensions across the $n$ indices $d \mid r$ (each contributing $\dim_{\FF_{p^e}} W = f/e - 1$) and the $m - n$ indices $d \nmid r$ (each contributing $f/e$) gives
+\[
+  \dim_{\FF_{p^e}} M^{(d,e,\gamma)}_m = \frac{m}{d}\Bigl(\frac{f}{e} - 1\Bigr) + \Bigl(m - \frac{m}{d}\Bigr)\frac{f}{e} = m\frac{f}{e} - \frac{m}{d},
+\]
+so $|M^{(d,e,\gamma)}_m| = q^{(1 - \frac{e}{df})m}$ (density $\kappa_\nu = 1 - \frac{e}{df}$, giving $\kappa_\nu + \kappa_\sigma = 1$). Since $M^{(d,e,\gamma)}_m$ is an additive subgroup invariant under $b \in (R^{(d,e,\gamma)}_m)^\times$, the uniform measure $\nu = \mathrm{Unif}(M^{(d,e,\gamma)}_m)$ satisfies $b\nu = \nu$ and $\nu \boxplusm (b\nu) = \nu \boxplusm \nu = \nu$ identically.
+
+Finally, we verify the Frostman bounds of Theorem~\ref{thm:parseval}(i)--(ii). We have $\|\nu\|_2^2 = |M^{(d,e,\gamma)}_m|^{-1} = q^{-(1 - \frac{e}{df})m}$, so hypothesis~(i) holds for any $\eta \in (0, \frac{e}{df}]$. For any $k \in [1, m]$ and $a \in R_m$, fixing coordinates $0 \le r < k$ determines the $\lceil k/d \rceil$ coefficients with $d \mid r$ (including $c_0 \in \FF_{p^e}^\times$) and $k - \lceil k/d \rceil$ coordinates with $d \nmid r$. Thus $|(a + t^k R_m) \cap (R^{(d,e,\gamma)}_m)^\times| \le p^{e(n - \lceil k/d \rceil)}$, while $|(R^{(d,e,\gamma)}_m)^\times| = (p^e - 1) p^{e(n-1)}$ (which is $\ge 2$ whenever $m \ge 2d$ or $p^e > 2$), yielding
+\[
+  \sigma(a + t^k R_m) \le \frac{p^e}{p^e - 1}\,p^{-e\lceil k/d \rceil} \le \frac{p^e}{p^e - 1}\,q^{-\kappa_\sigma k}, \qquad
+  \nu(a + t^k R_m) \le q^{-k} p^{e\lceil k/d \rceil} \le p^e q^{-\kappa_\nu k},
+\]
+so hypothesis~(ii) holds with $\varepsilon = O_{p,f}(1/m)$.
+\end{proof}
+
+% ============================================================================
+\section{Sub-Half Discretized Sum-Product and $L^2$-Flattening Beyond Parseval}\label{sec:subhalf}
+% ============================================================================
+
+We now establish Theorem~\ref{thm:subhalf}, Corollary~\ref{cor:auto-subhalf}, and Theorem~\ref{thm:multilinear}. The proof combines four elementary structural pillars over the elementary abelian $p$-group $(R_m, +) \cong \FF_p^{fm}$ with the bounded-torsion Polynomial Freiman--Ruzsa theorem \cite{GGMT24}.
+
+\subsection{Pillar 1: Constant-$1$ Direct-Sum Fibers and Product-of-Differences Submodularity}
+
+For any $\FF_p$-subspace $H \le R_m$ and any ring element $w \in R_m$ (including zero-divisors!), write $w H := \{w h : h \in H\} \le R_m$.
+
+\begin{lemma}[Constant-$1$ Direct-Sum Fiber Bound and Zero-Divisor Preservation]\label{lem:fiber}
+Let $H_1, H_2$ be subgroups of a finite additive abelian group $G$, and let $S_1 \subseteq H_1$, $S_2 \subseteq H_2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $|S_1|\,|S_2| \le |S_1 - S_2|\,|H_1 \cap H_2|$.
+  \item In any finite commutative ring $R$, for any subgroup $H \le (R, +)$, any $S \subseteq H$, and any $b \in R$ \textup{(}possibly a zero-divisor\textup{)}, $|b S| / |b H| \ge |S| / |H|$.
+  \item Consequently, for any $\FF_p$-subspace $H \le R_m$, any $S \subseteq H$ with $|S| \ge \rho |H|$ \textup{(}$\rho > 0$\textup{)}, and any $b \in R_m$,
+  \begin{equation}\label{eq:fiber-sub}
+    \frac{|H + b H|}{|H|} \le \frac{|S - b S|}{\rho^2 |H|}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), each element $z \in S_1 - S_2$ has fibers $\{(x, y) \in S_1 \times S_2 : x - y = z\}$ whose differences $(x - x', y - y')$ satisfy $x - x' = y - y' \in H_1 \cap H_2$, so every fiber has size at most $|H_1 \cap H_2|$. For (b), let $\varphi_b : H \to b H$ be multiplication by $b$ with kernel $K = \ker(\varphi_b) \le H$; each fiber of $\varphi_b|_S$ is contained in a coset of $K$, hence has size at most $|K| = |H|/|b H|$, yielding $|S| \le |b S|\,|H|/|b H|$. For (c), apply (a) to $S_1 = S \subseteq H$, $S_2 = b S \subseteq b H$ and use $|H + b H|\,|H \cap b H| = |H|\,|b H|$ together with (b):
+\[
+  \rho^2 |H|\,|b H| \le |S|\,|b S| \le |S - b S|\,|H \cap b H| = |S - b S|\,\frac{|H|\,|b H|}{|H + b H|}.
+\]
+(Replacing $b$ by $-b$ yields the identical sumset inequality $|H + b H|/|H| \le |S + b S|/(\rho^2 |H|)$ formalized in \texttt{DirectSumFiber.lean}.)
+\end{proof}
+
+\begin{lemma}[Two-Line Product-of-Differences Submodularity for Zero-Divisors]\label{lem:prod-submod}
+Let $H \le R_m$ be any $\FF_p$-subspace and let $w_1, w_2 \in R_m$ be arbitrary \textup{(}possibly zero-divisors\textup{)}. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Difference submodularity)} $\dim_{\FF_p}(H + (w_1 - w_2)H) - \dim_{\FF_p}(H) \le \bigl(\dim_{\FF_p}(H + w_1 H) - \dim_{\FF_p}(H)\bigr) + \bigl(\dim_{\FF_p}(H + w_2 H) - \dim_{\FF_p}(H)\bigr)$.
+  \item \textup{(Product submodularity)}
+  \begin{equation}\label{eq:prod-submod}
+    \dim_{\FF_p}(H + w_1 w_2 H) - \dim_{\FF_p}(H) \le \bigl(\dim_{\FF_p}(H + w_1 H) - \dim_{\FF_p}(H)\bigr) + \bigl(\dim_{\FF_p}(H + w_2 H) - \dim_{\FF_p}(H)\bigr).
+  \end{equation}
+  In particular, for any $w_1, \dots, w_r \in R_m$, $\dim_{\FF_p}(H + w_1 \cdots w_r H) - \dim_{\FF_p}(H) \le \sum_{i=1}^r \bigl(\dim_{\FF_p}(H + w_i H) - \dim_{\FF_p}(H)\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (a) follows immediately from $H + (w_1 - w_2)H \subseteq (H + w_1 H) + (H + w_2 H)$ and Grassmann's identity. For (b), note that $H + w_1 w_2 H \subseteq H + w_1 H + w_1 w_2 H$, so
+\[
+  \dim_{\FF_p}(H + w_1 w_2 H) - \dim_{\FF_p}(H)
+  \le \bigl(\dim_{\FF_p}(H + w_1 H) - \dim_{\FF_p}(H)\bigr) + \dim_{\FF_p}\!\left(\frac{H + w_1 H + w_1 w_2 H}{H + w_1 H}\right).
+\]
+Multiplication by $w_1$ maps $H$ into $w_1 H \subseteq H + w_1 H$ and $H + w_2 H$ onto $w_1 H + w_1 w_2 H$, thus inducing a well-defined $\FF_p$-linear \emph{surjection}
+\[
+  \frac{H + w_2 H}{H} \twoheadrightarrow \frac{H + w_1 H + w_1 w_2 H}{H + w_1 H}.
+\]
+Any kernel of multiplication by $w_1$ only decreases the target dimension, giving $\dim_{\FF_p}\!\bigl((H + w_1 H + w_1 w_2 H)/(H + w_1 H)\bigr) \le \dim_{\FF_p}(H + w_2 H) - \dim_{\FF_p}(H)$ and proving \eqref{eq:prod-submod}. Induction gives the $r$-fold bound.
+\end{proof}
+
+\subsection{Pillar 2: Quantitative Finite-Scale Kneser--Mann Theorem on $[0, m)$}
+
+For a finite set $A \subset \NN$ and $r \ge 1$, write $r A := \{a_1 + \cdots + a_r : a_i \in A\}$.
+
+\begin{theorem}[Quantitative Finite-Scale Kneser--Mann Theorem on {$[0, m)$}]\label{thm:kneser-mann}
+Let $\alpha \in (0, 1)$ and $\delta_0 \in (0, \frac{1}{10})$. Set $r_0 := \lceil 6/\alpha \rceil$, $r_1 := \lceil 3/\alpha \rceil$, and $r := 2r_0 + 2r_1 \le \frac{18}{\alpha} + 4$. Suppose $m \ge \frac{12}{\alpha \delta_0}$, $\varepsilon_B \le \frac{\alpha^2 \delta_0}{12}$, and $T_0 \subseteq [0, m) \cap \ZZ$ satisfies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $0 \in T_0$;
+  \item $|T_0 \cap [0, k)| \ge \alpha k - \varepsilon_B m$ for every integer $k \in [1, m]$;
+  \item $\gcd\bigl(T_0 \cap [0, \delta_0 m)\bigr) = 1$.
+\end{enumerate}
+Then $r T_0$ contains the entire upper interval
+\begin{equation}\label{eq:km-interval}
+  \bigl[(r_0 + r_1)\delta_0 m,\; m\bigr) \cap \ZZ \;\subseteq\; r T_0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We give a self-contained three-step proof combining Kneser's abelian group theorem \cite{Kne55} with Mann's Schnirelmann density theorem \cite{Man42} (see also Dyson \cite{Dys45}).
+
+\smallskip
+\noindent\emph{Step 1 (Contiguous base interval via Kneser \cite{Kne55}).}
+Set $A_0 := T_0 \cap [0, \delta_0 m) = T_0 \cap [0, \lceil \delta_0 m \rceil)$ and $M^* := \max(A_0) < \delta_0 m$. Applying~(2) at $k := \lceil \delta_0 m \rceil \ge \delta_0 m$ with $\varepsilon_B \le \frac{\alpha^2\delta_0}{12}$ and $m \ge \frac{12}{\alpha\delta_0}$ gives
+\[
+  |A_0| \ge \alpha \lceil \delta_0 m \rceil - \varepsilon_B m \ge \Bigl(1 - \frac{\alpha}{12}\Bigr)\alpha\delta_0 m \ge \frac{11}{12}\alpha\delta_0 m \ge 11,
+\]
+whence $|A_0| - 1 \ge \frac{10}{11}|A_0| \ge \frac{5}{6}\alpha\delta_0 m > 0$ and in particular $M^* \ge |A_0| - 1 \ge \frac{5}{6}\alpha\delta_0 m$. Consider the cyclic group $G := \ZZ / M^*\ZZ$ and the projected set $\overline{A_0} := \{a \bmod M^* : a \in A_0\} \subseteq G$. Since $0, M^* \in A_0$ map to $0 \in G$ and all other elements of $A_0$ lie in $(0, M^*)$, we have $|\overline{A_0}| = |A_0| - 1 \ge \frac{5}{6}\alpha\delta_0 m > \frac{5}{6}\alpha M^* \ge \frac{1}{3}\alpha M^*$. Moreover, hypothesis~(3) implies that $\overline{A_0}$ generates $G$.
+
+Let $H := \Stab_G(r_0 \overline{A_0}) \le G$. If $H \neq G$, then $0 \in \overline{A_0} \not\subseteq H$, so $k := |\overline{A_0} + H|/|H| \ge 2$. By Kneser's theorem \cite{Kne55} iterated $r_0$ times on $\overline{A_0}$,
+\[
+  |r_0 \overline{A_0}| \ge \bigl(r_0(k - 1) + 1\bigr)|H| > \frac{r_0}{2}\,k|H| \ge \frac{r_0}{2}|\overline{A_0}| \ge \frac{r_0 \alpha}{6} M^* \ge M^* = |G|,
+\]
+a contradiction. Thus $H = G$ and $r_0 \overline{A_0} = G$.
+
+For each residue $j \in [0, M^*)$, pick $x_j \in r_0 A_0$ with $x_j \equiv j \pmod{M^*}$. Since $x_j \le r_0 M^*$, write $x_j = q_j M^* + j$ with $0 \le q_j \le r_0$. Adding $(r_0 - q_j) M^* + q_j \cdot 0 \in r_0 A_0$ yields $r_0 M^* + j \in (2r_0) A_0$. Together with $(r_0 + 1) M^* = (r_0 + 1) M^* + (r_0 - 1)\cdot 0 \in (2r_0) A_0$ and $r_1 \{0, M^*\} \subseteq r_1 A_0$, we obtain the contiguous interval
+\begin{equation}\label{eq:base-interval}
+  I := \bigl[r_0 M^*,\; (r_0 + r_1 + 1)M^*\bigr] \cap \ZZ \;\subseteq\; (2r_0 + r_1) A_0 \;\subseteq\; (2r_0 + r_1) T_0.
+\end{equation}
+
+\smallskip
+\noindent\emph{Step 2 (Coarse-grained block covering via Mann \cite{Man42}).}
+Set $N := \lfloor m / M^* \rfloor - 1 \ge 9$ and define the coarse-grained block set
+\[
+  B := \bigl\{j \in \{0, 1, \dots, N\} : T_0 \cap [j M^*, (j+1)M^*) \neq \emptyset\bigr\}.
+\]
+Crucially, $0 \in B$ (since $0 \in T_0$) and $1 \in B$ (since $M^* \in T_0 \cap [M^*, 2M^*)$). We claim that $|B \cap [1, J]| \ge \frac{\alpha}{3} J$ for every $1 \le J \le N$:
+\begin{itemize}
+  \item If $1 \le J \le \lfloor 3/\alpha \rfloor$, then $1 \in B$ directly yields $|B \cap [1, J]| \ge 1 \ge \frac{\alpha}{3} J$.
+  \item If $J > \lfloor 3/\alpha \rfloor$, then $J \ge 3/\alpha$. Since every element of $T_0 \cap [0, (J+1)M^*)$ lies in one of the $J+1$ blocks of length $M^*$, hypothesis~(2) together with $\frac{\varepsilon_B m}{M^*} \le \frac{\alpha^2\delta_0/12}{5\alpha\delta_0/6} = \frac{\alpha}{10}$ yields
+  \[
+    1 + |B \cap [1, J]| = |B \cap [0, J]| \ge \frac{|T_0 \cap [0, (J+1)M^*)|}{M^*} \ge \alpha(J+1) - \frac{\varepsilon_B m}{M^*} \ge \alpha J + \frac{9}{10}\alpha.
+  \]
+  Since $1 \le \frac{\alpha}{3} J$, subtracting $1$ gives $|B \cap [1, J]| \ge \frac{2}{3}\alpha J \ge \frac{\alpha}{3} J$.
+\end{itemize}
+Therefore the restricted Schnirelmann density of $B$ on $\{1, \dots, N\}$ is at least $\alpha/3$. By Mann's theorem \cite{Man42} iterated $r_1 = \lceil 3/\alpha \rceil$ times (using $0 \in B$), $\{0, 1, \dots, N\} \subseteq r_1 B$.
+
+\smallskip
+\noindent\emph{Step 3 (Exact lift to $[(r_0 + r_1)M^*, m)$).}
+For each $k \in \{0, 1, \dots, N\}$, writing $k = j_1 + \cdots + j_{r_1}$ with $j_i \in B$ and picking $x_i \in T_0 \cap [j_i M^*, (j_i + 1)M^*)$ yields $y_k := x_1 + \cdots + x_{r_1} \in r_1 T_0 \cap [k M^*, (k + r_1)M^*)$. Now let $z \in [(r_0 + r_1)M^*, m)$ be any integer, and set $k := \lfloor z / M^* \rfloor - r_0 - r_1$. Clearly $0 \le k \le \lfloor m/M^* \rfloor - 1 = N$ (as $r_0 + r_1 \ge 9$). Then
+\[
+  z - (r_0 + r_1 + 1)M^* < k M^* \le y_k < (k + r_1)M^* \le z - r_0 M^*,
+\]
+so $z - y_k \in I \subseteq (2r_0 + r_1)T_0$ by \eqref{eq:base-interval}. Thus $z = (z - y_k) + y_k \in (2r_0 + 2r_1)T_0 = r T_0$. Since $M^* < \delta_0 m$, \eqref{eq:km-interval} follows.
+\end{proof}
+
+\subsection{Pillar 3: Monotone Ratio-Subfield Descent and Stabilizer-Chain Generation}
+
+Let $B^* \subseteq R_m^\times$ be any nonempty set. Define the leading-coefficient $\FF_p$-subspaces
+\begin{equation}\label{eq:Wv-def}
+  W_0 := \FF_p \cdot 1 + \Span_{\FF_p}\{\lc(w) : w \in B^* - B^*,\; v_t(w) = 0\}, \qquad W_v := \Span_{\FF_p}\{\lc(w) : w \in B^* - B^*,\; v_t(w) = v\} \quad (v \ge 1),
+\end{equation}
+and set $T_0 := \{v \in [0, m) : W_v \neq \{0\}\}$ (note $0 \in T_0$ since $1 \in W_0$, corresponding to the trivial multiplier $w_0 = 1$ which satisfies $\dim_{\FF_p}(H + 1\cdot H) - \dim_{\FF_p}(H) = 0$). For each $K \ge 1$ and $u \ge 0$, define the homogeneous $K$-fold product subspace
+\[
+  U^{(K)}_u := \sum_{\substack{v_1, \dots, v_K \in A_0 \\ v_1 + \cdots + v_K = u}} W_{v_1}\cdots W_{v_K} \;\le\; \FF_q,
+\]
+where $A_0 := T_0 \cap [0, \delta_0 m)$.
+
+\begin{lemma}[Monotone Ratio-Subfield Descent and Full $\FF_q$-Generation]\label{lem:field-gen}
+Under the hypotheses of Theorem~\ref{thm:kneser-mann} for $T_0$ \textup{(}with $M^* = \max(A_0) < \delta_0 m$ and $[r_0 M^*, (r_0+1)M^*] \subseteq (2r_0)A_0$\textup{)}, let $w^* := (4r_0 + 2)M^*$ and $U := U^{(8r_0 + 1)}_{w^*} \le \FF_q$. Define the subfield generated by ratios in $U$:
+\[
+  E := \FF_p\bigl(c_1 c_2^{-1} : c_1, c_2 \in U \setminus \{0\}\bigr) \subseteq \FF_q.
+\]
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $E \subsetneq \FF_q$ \textup{(}so $E = \FF_{p^e}$ for some proper divisor $e \mid f$\textup{)}, then there exists $\gamma \in \FF_q^\times$ such that $W_a \subseteq \gamma^a \FF_{p^e}$ for all $a \in [0, \delta_0 m)$, and hence $B^* \in \mathcal{T}_{1, e, \gamma}(\lceil \delta_0 m \rceil)$.
+  \item If $E = \FF_q$ and $u_{\mathrm{field}} := (f - 1)w^* < m$, then for $K_{\mathrm{field}} := (f - 1)(8r_0 + 1)$, the subspace $\Span_{\FF_p}(U^{f-1}) \subseteq U^{(K_{\mathrm{field}})}_{u_{\mathrm{field}}}$ equals all of $\FF_q$. Consequently, there exist $f$ pure products $g_1, \dots, g_f$ of $K_{\mathrm{field}}$ elements from $\{1\} \cup (B^* - B^*)$, each of exact valuation $u_{\mathrm{field}}$, whose leading coefficients form an $\FF_p$-basis of $\FF_q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $[r_0 M^*, (r_0+1)M^*] \subseteq (2r_0)A_0$, adding two intervals shows $[2r_0 M^*, (2r_0 + 2)M^*] \subseteq (4r_0)A_0$. Since $1 \in W_0$, $U^{(4r_0)}_u \subseteq U^{(4r_0 + 1)}_u$ and $U^{(2r_0)}_x \neq \{0\}$ for every $x \in [r_0 M^*, (r_0 + 1)M^*]$.
+
+For (a), assume $E = \FF_{p^e} \subsetneq \FF_q$ and set $\Gamma := \FF_q^\times / \FF_{p^e}^\times$. For every $u \in [2r_0 M^*, (2r_0 + 2)M^*]$, we have $w^* - u \in [2r_0 M^*, (2r_0 + 2)M^*] \subseteq (4r_0)A_0$, so picking any nonzero $z \in U^{(4r_0)}_{w^* - u}$ yields $z \cdot U^{(4r_0 + 1)}_u \subseteq U^{(8r_0 + 1)}_{w^*} = U$. Because multiplying by $z$ preserves ratios, every nonzero pair $c_1, c_2 \in U^{(4r_0 + 1)}_u$ satisfies $c_1 c_2^{-1} \in E = \FF_{p^e}$. Thus all nonzero elements of $U^{(4r_0 + 1)}_u$ project to a single class $[\lambda_u] \in \Gamma$.
+
+Now pick any nonzero $z_x \in U^{(2r_0)}_x$ for each $x \in [r_0 M^*, (r_0+1)M^*]$. Since $z_x z_y \in U^{(4r_0)}_{x+y} \subseteq U^{(4r_0 + 1)}_{x+y}$, we have $[z_x][z_y] = [\lambda_{x+y}]$ in $\Gamma$ for all $x, y \in [r_0 M^*, (r_0+1)M^*]$. Comparing $(x, y)$ with $(x, y + 1)$ gives $[\lambda_{x+y+1}][\lambda_{x+y}]^{-1} = [z_{y+1}][z_y]^{-1}$ (independent of $x$), and by $(x, y)$-symmetry comparing with $(x + 1, y)$ gives $[\lambda_{x+y+1}][\lambda_{x+y}]^{-1} = [z_{x+1}][z_x]^{-1}$ (independent of $y$); hence $[\lambda_{s+1}][\lambda_s]^{-1} = [\gamma]$ is a single constant in $\Gamma$ across all $s \in [2r_0 M^*, (2r_0 + 2)M^* - 1]$. Finally, for any $a \in A_0 \subseteq [0, M^*]$ and any $c \in W_a \setminus \{0\}$, we have $2r_0 M^* + a \in [2r_0 M^*, (2r_0 + 1)M^*]$, and multiplying $U^{(4r_0)}_{2r_0 M^*}$ by $c \in W_a$ vs.\ $1 \in W_0$ yields
+\[
+  [c]\,[\lambda_{2r_0 M^*}] = [\lambda_{2r_0 M^* + a}] = [\gamma]^a [\lambda_{2r_0 M^*}] \implies [c] = [\gamma]^a.
+\]
+Hence $W_a \subseteq \gamma^a \FF_{p^e}$ for all $a \in A_0$ (and trivially for $a \notin A_0$), proving $B^* \in \mathcal{T}_{1, e, \gamma}(\lceil \delta_0 m \rceil)$.
+
+For (b), assume $E = \FF_q$ and $u_{\mathrm{field}} < m$. If $f = 1$, $u_{\mathrm{field}} = 0$, $K_{\mathrm{field}} = 0$, and $g_1 = 1$ suffices. If $f \ge 2$, fix $c_0 \in U \setminus \{0\}$ and set $V := c_0^{-1} U \le \FF_q$; since $U$ is an $\FF_p$-subspace of $\FF_q$, $V$ is an $\FF_p$-subspace with $1 \in V$, $\dim_{\FF_p}(V) \ge 2$ (else $E = \FF_p \subsetneq \FF_q$), and $\FF_p(V) = \FF_q$. Define $V^1 := V$ and $V^{j+1} := \Span_{\FF_p}(V^j \cdot V)$. Since $1 \in V$, $V^1 \subseteq V^2 \subseteq \cdots \subseteq \FF_q$. If $V^j = V^{j+1}$, then $V^j$ is closed under multiplication by $V$, hence is a finite $\FF_p$-subalgebra of $\FF_q$ containing $V$, which must be a subfield containing $\FF_p(V) = \FF_q$. Thus $\dim_{\FF_p}(V^j)$ increases strictly by at least $1$ at each step until reaching $f$; starting from $\dim_{\FF_p}(V^1) \ge 2$, we reach $V^{f-1} = \FF_q$, whence $\Span_{\FF_p}(U^{f-1}) = c_0^{f-1} V^{f-1} = \FF_q$ (conceptually paralleling the linear field-extension Kneser theorem of Hou--Leung--Xiang \cite{HLX02}, while here requiring only elementary finite-algebra stabilization). Because each $W_v$ is spanned by leading coefficients of elements of $\{1\} \cup (B^* - B^*)$ and $u_{\mathrm{field}} < m$, $\Span_{\FF_p}(U^{f-1})$ is spanned by leading coefficients of pure $K_{\mathrm{field}}$-fold products of exact valuation $u_{\mathrm{field}}$ in $R_m$ (no zero-divisors in $\FF_q$), from which we extract an $\FF_p$-basis $g_1, \dots, g_f$.
+\end{proof}
+
+\subsection{Pillar 4: Graded-Slice Contradiction and Proof of Theorem~\ref{thm:subhalf}}
+
+For any $\FF_p$-subspace $H \le R_m$ and $s \in \{0, \dots, m-1\}$, define its $s$-th graded filtration slice
+\[
+  V_s(H) := \bigl\{\lc(x) : x \in H \cap t^s R_m,\; v_t(x) = s\bigr\} \cup \{0\} \;\le\; \FF_q, \qquad d_s := \dim_{\FF_p} V_s(H) \in [0, f].
+\]
+Exact filtration telescoping gives $\dim_{\FF_p}(H) = \sum_{s=0}^{m-1} d_s$ and $\dim_{\FF_p}(\pi_r(H)) = \sum_{s=0}^{r-1} d_s$ for every $1 \le r \le m$. Moreover, for any $g \in R_m$ of exact valuation $u < m$ with leading coefficient $\alpha = \lc(g) \in \FF_q^\times$, we have $V_{s+u}(H) + \alpha V_s(H) \subseteq V_{s+u}(H + g H)$ for all $0 \le s < m - u$, yielding the exact slice-growth lower bound
+\begin{equation}\label{eq:slice-growth}
+  \sum_{s=0}^{m-1-u} \Bigl(\dim_{\FF_p}\bigl(V_{s+u}(H) + \alpha V_s(H)\bigr) - d_{s+u}\Bigr) \;\le\; \dim_{\FF_p}(H + g H) - \dim_{\FF_p}(H).
+\end{equation}
+Similarly, for any subset $B^* \subseteq R_m^\times$, an inductive tree-branching count modulo $t^k$ using the leading-difference subspaces $W_v$ from \eqref{eq:Wv-def} gives the exact bound
+\begin{equation}\label{eq:tree-branch}
+  |\pi_k(B^*)| \;\le\; p^{\sum_{v=0}^{k-1} \dim_{\FF_p}(W_v)} \qquad (1 \le k \le m).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:subhalf}]
+Suppose for contradiction that $\mathbb{E}_{b \sim \sigma}\|\nu \boxplusm (b\nu)\|_2^2 > q^{-\varepsilon_{\mathrm{flat}} m}\|\nu\|_2^2$, where $\varepsilon_{\mathrm{flat}}$ and $\varepsilon_0$ are given by \eqref{eq:eps-flat-def}.
+
+\smallskip
+\noindent\emph{Step 1 (Dyadic level sets, per-$b$ BSG, double Cauchy--Schwarz, and single GGMT PFR).}
+First, by Young's inequality ($\|\nu \boxplusm (b\nu)\|_2^2 \le \nu(R_m)^2 \|\nu\|_2^2$ for every $b \in R_m^\times$), we have $\mathbb{E}_{b\sim\sigma}\|\nu \boxplusm (b\nu)\|_2^2 \le \sigma(R_m^\times)\nu(R_m)^2\|\nu\|_2^2$, so the contradiction hypothesis immediately implies $\sigma(R_m^\times) > q^{-\varepsilon_{\mathrm{flat}} m}$ and $\nu(R_m) > q^{-\varepsilon_{\mathrm{flat}} m / 2}$. Decomposing $\nu$ into $O(m)$ dyadic level sets (discarding mass $\le q^{-3m}$) and pigeonholing over the $O(m^2)$ ordered pairs of level sets $(A_1, A_2)$ and over $b \in \operatorname{supp}(\sigma)$ yields two level sets $A_1, A_2 \subseteq R_m$ with $|A_1| \asymp |A_2| \asymp \|\nu\|_2^{-2} q^{O(\varepsilon_{\mathrm{flat}} m)}$ (in particular $|A_i| \le q^{(1 - 3\eta/4)m}$ and $\nu(A_i) \ge q^{-2\varepsilon_{\mathrm{flat}} m}$ for small $\varepsilon_{\mathrm{flat}} \ll \eta$) and a subset $B_1 \subseteq \operatorname{supp}(\sigma)$ with $\sigma(B_1) \ge q^{-2\varepsilon_{\mathrm{flat}} m}$ such that the additive energy satisfies $E(A_1, b A_2) \ge q^{-3\varepsilon_{\mathrm{flat}} m} |A_1|^{3/2}|A_2|^{3/2}$ for every $b \in B_1$.
+
+For each $b \in B_1$, applying the two-set Balog--Szemer\'edi--Gowers theorem \cite[Theorem~2.31]{TV06} to $(A_1, b A_2)$ yields subsets $A'_b \subseteq A_1$ and $A''_b \subseteq A_2$ satisfying $|A'_b|, |A''_b| \ge q^{-C_1 \varepsilon_{\mathrm{flat}} m}|A_1|$ and $|A'_b - b A''_b| \le q^{C_1 \varepsilon_{\mathrm{flat}} m}|A_1|$, where $C_1 > 0$ is an absolute constant independent of $p$ and $f$. We now apply Cauchy--Schwarz twice over $B_1$ (weighted by $\sigma$) so that the mass loss in $B^*$ stays completely independent of $p^3$:
+\begin{itemize}
+  \item Since $\sum_{x \in A_1} \sigma(\{b \in B_1 : x \in A'_b\}) = \sum_{b \in B_1}\sigma(b)|A'_b| \ge \sigma(B_1) q^{-C_1 \varepsilon_{\mathrm{flat}} m}|A_1|$, Cauchy--Schwarz yields $\sum_{b, b' \in B_1} \sigma(b)\sigma(b')|A'_b \cap A'_{b'}| \ge \sigma(B_1)^2 q^{-2C_1\varepsilon_{\mathrm{flat}} m}|A_1|$. Fixing $b_0 \in B_1$ maximizing the inner sum, the set $B_2 := \{b \in B_1 : |A'_b \cap A'_{b_0}| \ge \frac{1}{2} q^{-2C_1 \varepsilon_{\mathrm{flat}} m}|A_1|\}$ satisfies $\sigma(B_2) \ge \frac{1}{2} q^{-2C_1\varepsilon_{\mathrm{flat}} m}\sigma(B_1) \ge q^{-(2C_1 + 3)\varepsilon_{\mathrm{flat}} m}$.
+  \item Repeating the exact same Cauchy--Schwarz step for $\{A''_b\}_{b \in B_2}$ inside $A_2$ fixes $b_1 \in B_2$ such that $B^* := \{b \in B_2 : |A''_b \cap A''_{b_1}| \ge \frac{1}{2} q^{-2C_1 \varepsilon_{\mathrm{flat}} m}|A_2|\}$ satisfies
+  \begin{equation}\label{eq:Bstar-mass}
+    \sigma(B^*) \;\ge\; q^{-C_{\mathrm{loss}}\varepsilon_{\mathrm{flat}} m}, \qquad C_{\mathrm{loss}} := 4 C_1 + 6,
+  \end{equation}
+  where $C_{\mathrm{loss}}$ is an absolute constant independent of $p$ and $f$.
+\end{itemize}
+
+By Ruzsa's triangle inequality \cite[Lemma~2.6]{TV06} applied to $(A'_{b_0}, b_0 A''_{b_0})$ and $(A'_{b_1}, b_1 A''_{b_1})$, both $A'_{b_0}$ and $A''_{b_1}$ have doubling constant at most $K := q^{C_2 \varepsilon_{\mathrm{flat}} m}$. Applying the bounded-torsion Polynomial Freiman--Ruzsa theorem of Gowers--Green--Manners--Tao \cite[Theorem~1.1]{GGMT24} once to $A'_{b_0}$ and once to $A''_{b_1}$ in $(R_m, +) \cong \FF_p^{fm}$ produces two fixed $\FF_p$-subspaces $H_1, H_2 \le R_m$ with $|H_1| \le |A'_{b_0}| \le q^{(1-\eta/2)m}$ and $|H_2| \le |A''_{b_1}| \le q^{(1-\eta/2)m}$ such that $A'_{b_0}$ (resp.\ $A''_{b_1}$) is covered by at most $(2K)^{C_{\mathrm{PFR}} p^3}$ cosets of $H_1$ (resp.\ $H_2$; explicitly $< p K^{256 p^3 + 1}$ in \cite{PFRlean}). In particular, pigeonholing one coset of $H_1$ covering $A'_{b_0}$ gives $x_0 \in R_m$ and $D_0 := (A'_{b_0} - x_0) \cap H_1 \subseteq H_1$ with $\nu(x_0 + D_0) \ge q^{-C_4 p^3 \varepsilon_{\mathrm{flat}} m}$.
+
+For every $b \in B^*$, pigeonholing $A'_b \cap A'_{b_0}$ over the cosets of $H_1$ and $A''_b \cap A''_{b_1}$ over the cosets of $H_2$ yields translates $D_b^{(1)} \subseteq H_1$ and $D_b^{(2)} \subseteq H_2$ with $|D_b^{(i)}| \ge q^{-C_3 p^3 \varepsilon_{\mathrm{flat}} m}|H_i|$, $|H_i| \ge q^{-C_3 p^3 \varepsilon_{\mathrm{flat}} m}|A_1|$, and $|D_b^{(1)} - b D_b^{(2)}| \le |A'_b - b A''_b| \le q^{C_1 \varepsilon_{\mathrm{flat}} m}|A_1|$. Applying Lemma~\ref{lem:fiber}(a) to $D_b^{(1)} \subseteq H_1$ and $b D_b^{(2)} \subseteq b H_2$ (with $|b D_b^{(2)}| = |D_b^{(2)}|$, $|b H_2| = |H_2|$ since $b \in R_m^\times$) together with $|H_1 + b H_2||H_1 \cap b H_2| = |H_1||b H_2|$ gives $\max\bigl(|H_1 + b H_2|/|H_1|,\, |H_1 + b H_2|/|b H_2|\bigr) \le q^{C_5 p^3 \varepsilon_{\mathrm{flat}} m}$, i.e., with $k'_0 := \lceil C_5 p^3 \varepsilon_{\mathrm{flat}} f m \rceil$,
+\[
+  \dim_{\FF_p}(H_1 + b H_2) - \dim_{\FF_p}(H_1) \le k'_0 \quad\text{and}\quad \dim_{\FF_p}(H_1 + b H_2) - \dim_{\FF_p}(b H_2) \le k'_0 \qquad \forall b \in B^*.
+\]
+Fix one element $b_* \in B^*$ and set $H := H_1$, $\widetilde{B}^* := b_*^{-1} B^* \subseteq R_m^\times$, and $\widetilde{\sigma} := b_*^{-1}\sigma$. For every $b' = b_*^{-1} b \in \widetilde{B}^*$, multiplication by $b' \in R_m^\times$ preserves $\FF_p$-dimension and maps $b_* H_2$ onto $b H_2$, so $\dim_{\FF_p}(b' H_1 + b H_2) - \dim_{\FF_p}(b H_2) = \dim_{\FF_p}(H_1 + b_* H_2) - \dim_{\FF_p}(b_* H_2) \le k'_0$. Since $H_1 + b' H_1 \subseteq (H_1 + b H_2) + (b' H_1 + b H_2)$ and the two summands intersect in a subspace containing $b H_2$, Grassmann's identity gives, for $k_0 := 2 k'_0$,
+\begin{equation}\label{eq:H-bH-bound}
+  \dim_{\FF_p}(H + b' H) - \dim_{\FF_p}(H) \;\le\; \dim_{\FF_p}(H_1 + b H_2) - \dim_{\FF_p}(H_1) + \dim_{\FF_p}(b' H_1 + b H_2) - \dim_{\FF_p}(b H_2) \;\le\; k_0 \qquad \forall b' \in \widetilde{B}^*.
+\end{equation}
+By Lemma~\ref{lem:prod-submod}(a), every difference $w \in \widetilde{B}^* - \widetilde{B}^*$ satisfies $\dim_{\FF_p}(H + w H) - \dim_{\FF_p}(H) \le 2 k_0$ (and $w = 1$ has cost $0$).
+
+\smallskip
+\noindent\emph{Step 2 (Tree branching, Kneser--Mann, and full $\FF_q$-basis generation).}
+Because multiplication by $b_*^{-1} \in R_m^\times$ preserves ideal cosets and the unit-invariant family $\mathcal{T}^*_{d,e,\gamma}(\lceil \delta_0 m \rceil)$, the measure $\widetilde{\sigma} = b_*^{-1}\sigma$ satisfies hypotheses~(ii)--(iii) with the identical parameters $(\kappa_\sigma, \varepsilon, \varepsilon_T)$ and $\widetilde{\sigma}(\widetilde{B}^*) = \sigma(B^*) \ge q^{-C_{\mathrm{loss}}\varepsilon_{\mathrm{flat}} m}$. Hence $|\pi_k(\widetilde{B}^*)| \ge q^{\kappa_\sigma k - \varepsilon_B m}$ for all $k \in [1, m]$, where $\varepsilon_B := C_{\mathrm{loss}}\varepsilon_{\mathrm{flat}} + \varepsilon$. Defining $W_v$ and $T_0$ via \eqref{eq:Wv-def} for $\widetilde{B}^*$, the tree-branching bound \eqref{eq:tree-branch} yields
+\[
+  f\,|T_0 \cap [0, k)| \;\ge\; \sum_{v=0}^{k-1} \dim_{\FF_p}(W_v) \;\ge\; \kappa_\sigma f k - \varepsilon_B f m,
+\]
+so $|T_0 \cap [0, k)| \ge \kappa_\sigma k - \varepsilon_B m$ for all $k \in [1, m]$. Choosing the absolute constants in \eqref{eq:eps-flat-def} so that $c_3 \le \frac{1}{2 C_{\mathrm{loss}}}$, $C_{\mathrm{loss}} c_2 \frac{\kappa_\sigma^3 \eta}{f} \le \frac{\kappa_\sigma^2 \delta_0}{24}$, and $c_0 \le \frac{1}{24}$, we simultaneously obtain:
+\begin{itemize}
+  \item $\widetilde{\sigma}(\widetilde{B}^*) \ge q^{-C_{\mathrm{loss}}\varepsilon_{\mathrm{flat}} m} > q^{-\varepsilon_T m}$, so hypothesis~(iii) forces $\widetilde{B}^* \notin \mathcal{T}_{d,e,\gamma}(\lceil \delta_0 m \rceil)$ for every admissible $(d,e,\gamma)$ with $df/e \ge 2$; in particular $d := \gcd(T_0 \cap [0, \delta_0 m)) = 1$ (otherwise $\widetilde{B}^* \in \mathcal{T}_{d,f,1}(\lceil \delta_0 m \rceil)$) and, by Lemma~\ref{lem:field-gen}(a), the ratio subfield $E$ equals $\FF_q$ (otherwise $\widetilde{B}^* \in \mathcal{T}_{1,e,\gamma}(\lceil \delta_0 m \rceil)$);
+  \item $\varepsilon_B = C_{\mathrm{loss}}\varepsilon_{\mathrm{flat}} + \varepsilon \le \frac{\kappa_\sigma^2 \delta_0}{12}$, so Theorem~\ref{thm:kneser-mann} applies to $T_0$ with $\alpha = \kappa_\sigma$, giving $[(r_0 + r_1)\delta_0 m, m) \subseteq r T_0$ ($r = 2r_0 + 2r_1$).
+\end{itemize}
+Moreover $u_{\mathrm{field}} = (f-1)(4r_0 + 2)M^* < \delta_1 m \le \frac{\eta}{16} m < m$, where $\delta_1 := \bigl((f-1)(4r_0 + 2) + r_0 + r_1\bigr)\delta_0 \le \frac{\eta}{16}$. Lemma~\ref{lem:field-gen}(b) therefore provides $f$ pure $K_{\mathrm{field}}$-fold products $g_1, \dots, g_f$ from $\{1\} \cup (\widetilde{B}^* - \widetilde{B}^*)$, each of exact valuation $u_{\mathrm{field}}$, whose leading coefficients form an $\FF_p$-basis of $\FF_q$.
+
+Set $u_{\min} := \lceil \delta_1 m \rceil$. For every integer $u' \in [u_{\min}, m)$, we have $u := u' - u_{\mathrm{field}} \in [(r_0 + r_1)\delta_0 m, m) \subseteq r T_0$; choosing one pure $r$-fold product $h_u$ of exact valuation $u$ (leading coefficient $\alpha_u \in \FF_q^\times$), the $f$ elements $g_{u', i} := h_u g_i$ ($1 \le i \le f$) are pure $r_{\mathrm{tot}}$-fold products from $\{1\} \cup (\widetilde{B}^* - \widetilde{B}^*)$, all of exact valuation $u'$, whose leading coefficients $\{\alpha_u \lc(g_i)\}_{i=1}^f$ form an $\FF_p$-basis of $\FF_q$. By Lemma~\ref{lem:prod-submod}(b),
+\begin{equation}\label{eq:r-tot-cost}
+  \dim_{\FF_p}(H + g_{u', i} H) - \dim_{\FF_p}(H) \;\le\; 2 r_{\mathrm{tot}} k_0 \qquad \forall u' \in [u_{\min}, m),\; 1 \le i \le f.
+\end{equation}
+
+\smallskip
+\noindent\emph{Step 3 (Graded-slice counting contradiction).}
+Summing \eqref{eq:slice-growth} over all $i \in \{1, \dots, f\}$ and all $u' \in [u_{\min}, m)$ via \eqref{eq:r-tot-cost} gives
+\[
+  \sum_{u' = u_{\min}}^{m-1} \sum_{s=0}^{m-1-u'} \sum_{i=1}^f \Bigl(\dim_{\FF_p}\bigl(V_{s+u'}(H) + \lc(g_{u',i}) V_s(H)\bigr) - d_{s+u'}\Bigr) \;\le\; 2 f r_{\mathrm{tot}} k_0 m.
+\]
+Change variables $t := s + u'$. Whenever $d_s \ge 1$, pick any nonzero $v \in V_s(H)$; since $\{\lc(g_{u', i}) v\}_{i=1}^f$ spans all of $\FF_q$ over $\FF_p$, subadditivity of subspace dimension yields
+\[
+  \sum_{i=1}^f \Bigl(\dim_{\FF_p}\bigl(V_t(H) + \lc(g_{u', i}) V_s(H)\bigr) - d_t\Bigr) \;\ge\; \dim_{\FF_p}\!\Bigl(V_t(H) + \sum_{i=1}^f \FF_p \lc(g_{u', i}) v\Bigr) - d_t = f - d_t.
+\]
+Restricting to $t \ge \lfloor \eta m / 4 \rfloor$ (valid since $\lfloor \eta m / 4 \rfloor \ge u_{\min}$ for large $m$), we obtain
+\begin{equation}\label{eq:slice-contradiction}
+  \sum_{t = \lfloor \eta m / 4 \rfloor}^{m-1} (f - d_t)\,\bigl|\{s \in [0, t - u_{\min}] : d_s \ge 1\}\bigr| \;\le\; 2 f r_{\mathrm{tot}} k_0 m.
+\end{equation}
+On the other hand, we bound both factors on the left-hand side of \eqref{eq:slice-contradiction} from below:
+\begin{itemize}
+  \item Since $|H| = |H_1| \le q^{(1-\eta/2)m}$, we have $\sum_{t=0}^{m-1}(f - d_t) = fm - \dim_{\FF_p}(H) \ge \frac{\eta}{2} fm$, while $\sum_{t=0}^{\lfloor \eta m/4 \rfloor - 1} (f - d_t) \le f \lfloor \eta m/4 \rfloor \le \frac{\eta}{4} fm$; subtracting gives $\sum_{t = \lfloor \eta m/4 \rfloor}^{m-1} (f - d_t) \ge \frac{\eta}{4} fm$ with zero rounding loss.
+  \item For every $t \ge \lfloor \eta m / 4 \rfloor$, set $\ell := t - u_{\min} + 1 \ge \frac{\eta}{4} m - (\frac{\eta}{16} m + 1) \ge \frac{\eta}{8} m$ (for $m \ge 16/\eta$). Since $x_0 + D_0 \subseteq x_0 + H$ has $\nu(x_0 + D_0) \ge q^{-C_4 p^3 \varepsilon_{\mathrm{flat}} m}$, hypothesis~(i) at scale $\ell$ gives $|\pi_\ell(H)| \ge |\pi_\ell(D_0)| \ge q^{\kappa_\nu \ell - (\varepsilon + C_4 p^3 \varepsilon_{\mathrm{flat}})m}$. Taking $\log_p$ and dividing by $f$ (using $d_s \le f$) gives
+  \[
+    \bigl|\{s \in [0, \ell) : d_s \ge 1\}\bigr| \;\ge\; \frac{1}{f}\sum_{s=0}^{\ell-1} d_s \;\ge\; \kappa_\nu \ell - (\varepsilon + C_4 p^3 \varepsilon_{\mathrm{flat}})m \;\ge\; \frac{\kappa_\nu \eta}{16} m
+  \]
+  provided $\varepsilon + C_4 p^3 \varepsilon_{\mathrm{flat}} \le \frac{\kappa_\nu \eta}{16}$ (ensured by \eqref{eq:eps-flat-def}).
+\end{itemize}
+Inserting these two lower bounds into \eqref{eq:slice-contradiction} yields
+\[
+  \frac{\kappa_\nu \eta^2}{64} f m^2 \;\le\; 2 f r_{\mathrm{tot}} k_0 m \;\le\; 4 f r_{\mathrm{tot}} \bigl(C_5 p^3 \varepsilon_{\mathrm{flat}} f m + 1\bigr) m.
+\]
+Canceling $f m^2$ and noting $r_{\mathrm{tot}} \le \frac{80 f}{\kappa_\sigma} + 5f$, this is impossible for large $m$ whenever $\varepsilon_{\mathrm{flat}} \le c_1 \frac{\kappa_\nu \kappa_\sigma \eta^2}{f^2 p^3}$ with $c_1 > 0$ sufficiently small. This contradiction completes the proof of Theorem~\ref{thm:subhalf}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:auto-subhalf}]
+Any $E' = u E \in \mathcal{T}^*_{d,e,\gamma}(L)$ ($u \in R_m^\times$, $E \in \mathcal{T}_{d,e,\gamma}(L)$, $df/e \ge 2$) satisfies $|\pi_L(E')| = |\pi_L(E)|$. For $E \in \mathcal{T}_{d,e,\gamma}(L)$, the leading-difference subspaces $W_v(E)$ satisfy $\dim_{\FF_p} W_v(E) \le e$ when $d \mid v$ and $W_v(E) = \{0\}$ when $d \nmid v$. Hence by \eqref{eq:tree-branch}, $|\pi_L(E')| = |\pi_L(E)| \le p^{e \lceil L/d \rceil} \le q^{\frac{e}{df} L + 1}$, so $\sigma(E') \le |\pi_L(E')| \max_a \sigma(a + t^L R_m) \le q^{-(\kappa_\sigma - \frac{e}{df})L + \varepsilon m + 1}$. In case~(a), adopting $\max\emptyset = 0$ when $f = 1$, we have $\frac{e}{df} \le \tau_f < \kappa_\sigma$ uniformly over all admissible $(d, e)$ with $df/e \ge 2$, yielding $\sigma(E') \le q^{-\varepsilon_T m}$ for $\varepsilon_T = \frac{1}{2}(\kappa_\sigma - \tau_f)\delta_0$ once $\varepsilon \le \frac{1}{4}(\kappa_\sigma - \tau_f)\delta_0$ and $m$ is large. In case~(b) ($q = p$, $d \ge 2$, where $\mathcal{T}^*_d(L) = \mathcal{T}_d(L)$), $E' \cap \operatorname{supp}(\sigma)$ branches at most $\min(p^\beta, p) = p^{\min(\beta, 1)}$ times at each level $v < L$ with $d \mid v$ and at most once when $d \nmid v$, so $|\pi_L(E' \cap \operatorname{supp}(\sigma))| \le p^{\min(\beta, 1)\lceil L/d \rceil} \le p^{\frac{\beta}{2} L + \min(\beta, 1)}$, giving $\sigma(E') \le p^{-(\kappa_\sigma - \beta/2)L + \varepsilon m + \min(\beta, 1)} \le p^{-\varepsilon_T m}$ for $\varepsilon_T = \frac{1}{2}(\kappa_\sigma - \beta/2)\delta_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multilinear}]
+Define the one-step asymmetric flattening operator $\mathrm{asymStep}(\sigma, \mu) := \mathbb{E}_{b_1, b_2 \sim \sigma}\bigl((b_1 \mu) \boxminusm (b_2 \mu)\bigr)$ and iterate $\mu^{(0)} := \mu_0$, $\mu^{(j)} := \mathrm{asymStep}(\sigma_j, \mu^{(j-1)})$. First, every step preserves the Frostman non-concentration bound of $\mu_0$ with \emph{zero loss}: because $\sigma_j$ is supported on units $R_m^\times$, each $b_1 \mu^{(j-1)}$ and $(b_1 \mu^{(j-1)}) \boxminusm (b_2 \mu^{(j-1)})$ satisfies the exact same ideal-coset bound $\le q^{-\kappa_0 r + \varepsilon m}$ for all $r \in [1, m]$ (verified formally in \texttt{FiniteRingHarmonic.lean}). Second, by convexity of $\|\cdot\|_2^2$ and unit-scaling invariance of $\|\cdot\|_2^2$,
+\[
+  \|\mu^{(j)}\|_2^2 \;\le\; \mathbb{E}_{b_1 \sim \sigma_j}\,\mathbb{E}_{b_2 \sim \sigma_j}\,\|(b_1 \mu^{(j-1)}) \boxminusm (b_2 \mu^{(j-1)})\|_2^2
+  = \mathbb{E}_{b_1 \sim \sigma_j}\,\mathbb{E}_{b \sim (-b_1^{-1}\sigma_j)}\,\|\mu^{(j-1)} \boxplusm (b \mu^{(j-1)})\|_2^2.
+\]
+In particular, $\|\mu^{(j)}\|_2^2 \le \|\mu^{(j-1)}\|_2^2$ unconditionally at every step (\texttt{asymStep\_l2\_contraction} in \texttt{FiniteRingHarmonic.lean}), and since $\sigma_j$ avoids the unit-invariant family $\mathcal{T}^*_{d,e,\gamma}(\lceil \delta_0 m \rceil)$, every rescaled measure $-b_1^{-1}\sigma_j$ satisfies the exact same hypotheses with parameter $\varepsilon_T$. Setting $\eta := \kappa_0 / 3$, as long as $\|\mu^{(j-1)}\|_2^2 \ge q^{-(1 - \eta)m}$, Theorem~\ref{thm:subhalf} (or Theorem~\ref{thm:parseval} when $\kappa_0 > 1/2$) gives $\|\mu^{(j)}\|_2^2 \le q^{-\varepsilon_{\mathrm{flat}} m}\|\mu^{(j-1)}\|_2^2$. Since $\|\mu^{(j)}\|_2^2$ is monotone non-increasing, after $k := \lceil (1 - \kappa_0/3)/\varepsilon_{\mathrm{flat}} \rceil$ steps we reach $\|\mu^{(k)}\|_2^2 \le q^{-(1 - \kappa_0/3)m}$. Meanwhile $\|\mu_1\|_2^2 \le \max_y \mu_1(y) \cdot \mu_1(R_m) \le q^{-\kappa_0 m + \varepsilon m}$. Finally, applying the exact constant-$1$ iterated Cauchy--Schwarz and terminal bilinear Plancherel bound (formally verified as \texttt{multilinear\_expSum\_power\_decay} in \texttt{FiniteRingHarmonic.lean}), for every unit frequency $\xi \in R_m^\times$ and $\varepsilon \le \kappa_0/6$,
+\[
+  \Bigl|\sum \mu_0(d)\,\mu_1(y)\prod_{j=1}^k \sigma_j(u_j)\,\psi_m\Bigl(\xi d y \prod_{j=1}^k u_j\Bigr)\Bigr|^{2^{k+1}}
+  \;\le\; q^m\,\|\mu^{(k)}\|_2^2\,\|\mu_1\|_2^2 \;\le\; q^{-(\frac{2}{3}\kappa_0 - \varepsilon)m} \;\le\; q^{-\frac{\kappa_0}{2} m},
+\]
+taking $2^{k+1}$-th roots yields \eqref{eq:multilinear-decay}.
+\end{proof}
+
+% ============================================================================
+\section{Hasse--Schmidt Nonlinearity Cocycles and Dynamical Fourier Decay}\label{sec:dynamics}
+% ============================================================================
+
+\subsection{Frobenius-Twisted Hasse--Schmidt Cocycle in Characteristic $2$}
+
+For a formal power series $f(z) = \sum_{n \ge 0} a_n z^n \in K[[z]]$, its $j$-th Hasse--Schmidt derivative is $D^{(j)} f(z) := \sum_{n \ge j} \binom{n}{j} a_n z^{n-j}$. It satisfies the characteristic-free Leibniz rule $D^{(n)}(fg) = \sum_{i+j=n} (D^{(i)} f)(D^{(j)} g)$ and exact composition chain rules (formally verified in \texttt{HasseSchmidtCocycle.lean}):
+\begin{align*}
+  D^{(1)}(f \circ g) &= (D^{(1)} f \circ g)\,D^{(1)} g, \\
+  D^{(2)}(f \circ g) &= (D^{(1)} f \circ g)\,D^{(2)} g + (D^{(2)} f \circ g)\,(D^{(1)} g)^2, \\
+  D^{(3)}(f \circ g) &= (D^{(1)} f \circ g)\,D^{(3)} g + 2(D^{(2)} f \circ g)\,(D^{(1)} g)(D^{(2)} g) + (D^{(3)} f \circ g)\,(D^{(1)} g)^3.
+\end{align*}
+
+\begin{lemma}[Characteristic-$2$ Frobenius-Twisted Cocycle and Metric Similitude]\label{lem:hasse-cocycle}
+Let $\operatorname{char}(K) = 2$, and let $f, g \in K[[z]]$ be convergent power series such that $g$ maps into the disk of convergence of $f$ and $f'(g(z)), g'(z) \neq 0$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Frobenius-twisted cocycle)} The characteristic-$2$ nonlinearity $\widetilde{N}(f) := D^{(3)} f / f'$ satisfies
+  \begin{equation}\label{eq:char2-cocycle}
+    \widetilde{N}(f \circ g) = \widetilde{N}(g) + \bigl(\widetilde{N}(f) \circ g\bigr)\,(g')^2.
+  \end{equation}
+  \item \textup{(Annihilation of $\FF_2$-additive series)} If $f(z) = \sum_{k \ge 0} c_k z^{2^k}$ is $\FF_2$-additive \textup{(}with $c_0 \neq 0$\textup{)}, then $D^{(3)} f \equiv 0$ and hence $\widetilde{N}(f) \equiv 0$.
+  \item \textup{(Exact Frobenius-square derivative similitude)} If $f(z) = \sum_{n \ge 0} a_n (z - z_0)^n$ converges on $B(z_0, \rho)$ with $|D^{(3)} f(z_0)|_t = \lambda > 0$ and $|a_{2k+1}|_t \rho^{2k-2} < \lambda$ for all $k \ge 2$, then for all $z_1, z_2 \in B(z_0, \rho)$,
+  \begin{equation}\label{eq:char2-similitude}
+    \bigl|f'(z_1) - f'(z_2)\bigr|_t = |D^{(3)} f(z_0)|_t\,|z_1 - z_2|_t^2.
+  \end{equation}
+  \item \textup{(Exact logarithmic Hasse--Schmidt ratio identity)} For any two series $g_1, g_2$ with $g_i' \neq 0$, the derivative ratio $R(y) := g_1'(y)/g_2'(y)$ satisfies $R'(y) \equiv 0$ identically and
+  \begin{equation}\label{eq:char2-log-ratio}
+    \frac{D^{(2)} R(y)}{R(y)} = \widetilde{N}(g_1)(y) - \widetilde{N}(g_2)(y).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In characteristic $2$, the middle term $2(D^{(2)} f \circ g)(D^{(1)} g)(D^{(2)} g)$ in the $D^{(3)}(f \circ g)$ chain rule vanishes identically, so dividing by $D^{(1)}(f \circ g) = (f' \circ g) g'$ gives \eqref{eq:char2-cocycle}. For (b), $\binom{2^k}{3}$ is even for every $k \ge 0$ (as $2^k \equiv 0 \pmod 4$ for $k \ge 2$, and $0$ for $k \le 1$). For (c), since $f'(z_0 + h) = \sum_{k \ge 0} a_{2k+1} h^{2k}$ in characteristic $2$, we have
+\[
+  f'(z_0 + h_1) - f'(z_0 + h_2) = \sum_{k \ge 1} a_{2k+1}(h_1^{2k} - h_2^{2k}) = a_3 (h_1 - h_2)^2 + \sum_{k \ge 2} a_{2k+1}(h_1^k - h_2^k)^2;
+\]
+noting $a_3 = D^{(3)} f(z_0)$ and $|a_{2k+1}(h_1^k - h_2^k)^2|_t \le |a_{2k+1}|_t \rho^{2k-2} |h_1 - h_2|_t^2 < \lambda |h_1 - h_2|_t^2$ for all $k \ge 2$, the ultrametric triangle inequality gives \eqref{eq:char2-similitude}. For (d), $g_i'(y) = H_i(y^2)$ where $H_i(u) = \sum_{m \ge 0} a_{i, 2m+1} u^m$, so $R(y) = Q(y^2)$ with $Q = H_1/H_2$, whence $R'(y) \equiv 0$, $D^{(2)} R(y) = Q'(y^2)$, and $Q'(u)/Q(u) = H_1'(u)/H_1(u) - H_2'(u)/H_2(u)$; observing $H_i'(y^2) = \sum_{m \text{ odd}} a_{i, 2m+1} y^{2m-2} = D^{(3)} g_i(y)$ gives \eqref{eq:char2-log-ratio}.
+\end{proof}
+
+\subsection{Nonlinearity Anti-Concentration and Proof of Theorem~\ref{thm:dynamics-supercrit}}
+
+Let $\Phi = \{\phi_a\}_{a \in \mathcal{A}}$ be a mixing finite $\Can$ expanding Markov IFS on $\OK$ satisfying SSC (in the non-Archimedean dynamical setting of \cite{Ben19}), with attractor $J \subset \OK$ and normalized H\"older Gibbs measure $\mu$ of Frostman dimension $s = \dimH(\mu) > 0$. Set $e_p := 1$ for $p \ge 3$ and $e_p := 2$ for $p = 2$, and write $\mathcal{N}_p(\phi) := N(\phi)$ ($p \ge 3$) or $\widetilde{N}(\phi)$ ($p = 2$). By \eqref{eq:char2-cocycle} (for $p = 2$) and the classical chain rule $N(f \circ g) = N(g) + (N(f) \circ g)g'$ (for $p \ge 3$), the unified cocycle iterates along any admissible word $\mathbf{w} = w_1 \cdots w_n$ as
+\begin{equation}\label{eq:unified-cocycle}
+  \mathcal{N}_p(\phi_{w_1 \cdots w_n})(y) = \sum_{j=1}^n \mathcal{N}_p(\phi_{w_j})\bigl(\phi_{w_{j+1}\cdots w_n}(y)\bigr)\,\bigl(\phi_{w_{j+1}\cdots w_n}'(y)\bigr)^{e_p}.
+\end{equation}
+Since $|\phi_a'|_t \le \rho_{\max} < 1$, the series $\|\mathcal{N}_p(\phi_{\mathbf{w}})\|_\infty \le M_0$ is uniformly bounded over all admissible words $\mathbf{w}$.
+
+\begin{lemma}[Quantitative Nonlinearity Separation and Anti-Concentration]\label{lem:nonlin-ac}
+Suppose $\mathcal{N}_p(\phi_a)$ is not a twisted coboundary on $J$, i.e.\ there is no continuous $\tau : J \to K$ satisfying $\tau(y) = \mathcal{N}_p(\phi_a)(y) + \tau(\phi_a(y))(\phi_a'(y))^{e_p}$ for all $a \in \mathcal{A}$ and $y \in J \cap B_b$ with $ab$ admissible. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Uniform separation)} For every $C_0 > 0$, there exists $n_0 \in \NN$ such that from every letter $b \in \mathcal{A}$ and every $y \in J \cap B_b$, there exist two words $\mathbf{u}_1, \mathbf{u}_2$ of length at most $n_0$ with $\mathbf{u}_1 b, \mathbf{u}_2 b$ admissible satisfying
+  \[
+    \bigl|\mathcal{N}_p(\phi_{\mathbf{u}_1})(y) - \mathcal{N}_p(\phi_{\mathbf{u}_2})(y)\bigr|_t > C_0 \max\bigl(|\phi_{\mathbf{u}_1}'(y)|_t^{e_p},\, |\phi_{\mathbf{u}_2}'(y)|_t^{e_p}\bigr).
+  \]
+  \item \textup{(Pointwise anti-concentration)} There exist constants $\kappa_1, C_1 > 0$ depending only on $(\Phi, \mu)$ such that for every $y \in J$, every $z \in K$, every integer $s_0 \ge 1$, and every intrinsic word scale $L \ge 2 s_0$,
+  \begin{equation}\label{eq:nonlin-ac}
+    \mathbb{P}_{\mathbf{a} \in \mathcal{W}(L)}\bigl(|\mathcal{N}_p(\phi_{\mathbf{a}})(y) - z|_t < q^{-s_0}\bigr) \;\le\; C_1 q^{-\kappa_1 s_0}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), if the claim failed for some $C_0$, compactness of $J$, mixing density of admissible backward orbits, and uniform contraction $|\phi_{\mathbf{w}}'|_t \to 0$ would imply that the backward cocycle limit $\tau(y) := \lim_{n \to \infty} \mathcal{N}_p(\phi_{\mathbf{w}^{(n)}})(y)$ is independent of the admissible backward path $\mathbf{w}^{(n)}$ and defines a continuous solution $\tau(y) = \mathcal{N}_p(\phi_a)(y) + \tau(\phi_a(y))(\phi_a'(y))^{e_p}$ on $J$, contradiction. For (b), fix $C_0 > 2 M_0$ and decompose $\mathbf{a} = \mathbf{a}_T \cdots \mathbf{a}_1$ from right to left into $T \asymp s_0 / (e_p \Delta)$ quasi-Bernoulli Gibbs stages of valuation jump $\Delta$ (taking $\Delta$ large enough that the right-suffix word $\mathbf{a}_{j-1}\cdots\mathbf{a}_1$ is already fixed before branching at stage~$j$). At stage~$j$, by \eqref{eq:unified-cocycle} the future tail $\mathbf{a}_T\cdots\mathbf{a}_{j+1}$ contributes norm at most $M_0 |\phi_{\mathbf{a}_j \cdots \mathbf{a}_1}'(y)|_t^{e_p}$, whereas part~(a) gives conditional Gibbs probability at least $p_0 > 0$ to split into two admissible branches differing by strictly more than $2 M_0 |\phi_{\mathbf{a}_j \cdots \mathbf{a}_1}'(y)|_t^{e_p}$. By the ultrametric triangle inequality, at most one branch can land within $q^{-s_0}$ of $z$, yielding $(1 - p_0/2)^T \le C_1 q^{-\kappa_1 s_0}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dynamics-supercrit}]
+Fix $\xi \in K \setminus \{0\}$ with $|\xi|_t = q^N$ ($N$ sufficiently large). Choose $k = O((\Delta\eta)^{-1})$ as determined below via Theorem~\ref{thm:parseval} (with $\eta := \kappa_\sigma/3$), set $m := \lfloor N / (3k + 6) \rfloor - C_0(k)$, and decompose infinite symbolic sequences into $2k + 3$ consecutive intrinsic valuation blocks $\mathbf{w}_1 \mathbf{w}_2 \cdots \mathbf{w}_{2k+2} \mathbf{w}_{2k+3}$ ($k+2$ odd blocks and $k+1$ even blocks) with block valuation scales $L_{\mathrm{odd}} = m + C_\Phi$, $L_{\mathrm{even}} = 2m + C_\Phi$, and $s_{\mathrm{in}} = m + C_\Phi$ (total valuation $(3k + 5)m + O_k(1) = N - m + O_k(1)$). Conditioning on the odd blocks $\mathbf{w}_{\mathrm{odd}}$ decouples the $k + 1$ even blocks $(\mathbf{w}_2, \dots, \mathbf{w}_{2k+2})$ into conditionally independent Gibbs laws up to total-variation error $O(k \theta_g^{c m})$.
+
+Let $g_{\mathbf{w}}(z) := \phi_{\mathbf{w}_1\cdots\mathbf{w}_{2k+2}}(z)$ on the innermost cylinder $I_{\mathbf{w}_{2k+3}}$ (diameter $\le q^{-s_{\mathrm{in}}}$), where $|g_{\mathbf{w}}'(z_0)|_t = q^{-(N - m_{\mathrm{eff}})}$ with $m_{\mathrm{eff}} = m - O_k(1) > 0$. By Cauchy coefficient estimates on the analytic domains of $\phi_a$, every higher Hasse--Schmidt derivative satisfies $v_t(D^{(n)} g_{\mathbf{w}}(z_0)) \ge v_t(g_{\mathbf{w}}'(z_0)) - O(1)$ ($n \ge 2$). Consequently, for every $z \in I_{\mathbf{w}_{2k+3}}$ and every $n \ge 2$ (including $n = 2$ in characteristic~$2$ where $D^{(2)}$ is non-vanishing),
+\[
+  v_t\!\bigl(\xi\,D^{(n)} g_{\mathbf{w}}(z_0)(z - z_0)^n\bigr) \;\ge\; -m_{\mathrm{eff}} + n s_{\mathrm{in}} - O(1) \;\ge\; 2 s_{\mathrm{in}} - m_{\mathrm{eff}} - O(1) \;\ge\; m + C_\Phi - O(1) \;\ge\; 0,
+\]
+so every quadratic and higher Taylor term lies in $\OK$ and vanishes identically inside $\psi_K$ (since $\psi_K|_{\OK} \equiv 1$). Moreover, replacing intermediate evaluation points by reference points $z_{2j}^* \in I_{\mathbf{w}_{2j+1}}$ depending only on the disjoint odd block $\mathbf{w}_{2j+1}$ (of scale $L_{\mathrm{odd}} = m + C_\Phi$) perturbs each merged block derivative $X_j(\mathbf{w}_{2j}) := (\phi_{\mathbf{w}_{2j-1}} \circ \phi_{\mathbf{w}_{2j}})'(z_{2j}^*)$ ($1 \le j \le k+1$) by a relative factor in $1 + t^m \OK$, yielding the exact merged-block factorization
+\[
+  \psi_K\bigl(\xi g_{\mathbf{w}}(z)\bigr) = \psi_K\bigl(\xi g_{\mathbf{w}}(z_0)\bigr)\,\psi_K\!\Bigl(\xi (z - z_0)\prod_{j=1}^{k+1} X_j(\mathbf{w}_{2j})\Bigr).
+\]
+Applying Cauchy--Schwarz over $\mathbf{w}_{\mathrm{even}}$ removes the phase $\psi_K(\xi g_{\mathbf{w}}(z_0))$ and replaces $z - z_0$ by $z - z'$ ($z, z' \in I_{\mathbf{w}_{2k+3}}$). Off the Frostman-negligible diagonal $|z - z'|_t < q^{-s_{\mathrm{in}} - \gamma m}$, conditioning on the $O_k(1)$ valuation tuples $v_j = v_t(X_j(\mathbf{w}_{2j}))$ yields an effective modulus $m'_{\mathrm{eff}} \in [(1-\gamma)m - O_k(1), m]$, normalized units $\widetilde{X}_j := t^{-v_j} X_j(\mathbf{w}_{2j}) \in \OK^\times$ ($1 \le j \le k+1$), and a unit frequency $\widetilde{\xi} \in R_{m'_{\mathrm{eff}}}^\times$. By Ahlfors $s$-regularity of $\mu$, the law $\mu_0 := \mathrm{law}\bigl(t^{-s_{\mathrm{in}}}(z - z') \bmod t^{m'_{\mathrm{eff}}}\bigr)$ inherits the exact Frostman exponent $\kappa_\nu = s - O(\varepsilon)$ at all scales $r \in [\frac{\eta}{2} m'_{\mathrm{eff}}, m'_{\mathrm{eff}}]$.
+
+To lower-bound the Frostman exponent $\kappa_\sigma$ of each $\widetilde{X}_j(\mathbf{w}_{2j})$ ($1 \le j \le k+1$) at every scale $r \in [\frac{\eta}{2} m'_{\mathrm{eff}}, m'_{\mathrm{eff}}]$, split $\mathbf{w}_{2j} = \mathbf{a}\mathbf{b}$ with intrinsic scales $L_{\mathbf{b}} = m + C_3$ and $L_{\mathbf{a}} = m + C_4$. Applying Cauchy--Schwarz over $\mathbf{b}$ cancels $\phi_{\mathbf{b}}'(z_{2j}^*)$ identically in the ratio map $\widetilde{R}_{\mathbf{a},\mathbf{a}'}(y) := (\phi_{\mathbf{w}_{2j-1}} \circ \phi_{\mathbf{a}})'(y) / (\phi_{\mathbf{w}_{2j-1}} \circ \phi_{\mathbf{a}'})'(y)$ ($y = \phi_{\mathbf{b}}(z_{2j}^*) \in J$):
+\begin{equation}\label{eq:cs-ratio}
+  \mathbb{P}\bigl(\widetilde{X}_j(\mathbf{w}_{2j}) \in a_0 + t^r \OK\bigr)^2 \;\le\; C_g^2\,\mathbb{E}_{\mathbf{a}, \mathbf{a}'}\,\mathbb{P}_{\mathbf{b}}\bigl(\widetilde{R}_{\mathbf{a},\mathbf{a}'}(\phi_{\mathbf{b}}(z_{2j}^*)) \in 1 + t^r \OK\bigr).
+\end{equation}
+Notice by \eqref{eq:unified-cocycle} that the fixed outer odd block $\phi_{\mathbf{w}_{2j-1}}$ perturbs $\mathcal{N}_p(\phi_{\mathbf{w}_{2j-1}} \circ \phi_{\mathbf{a}}) - \mathcal{N}_p(\phi_{\mathbf{w}_{2j-1}} \circ \phi_{\mathbf{a}'})$ by $O(|\phi_{\mathbf{a}}'|^{e_p}) = O(q^{-e_p m}) \ll q^{-r/2}$, so the valuation of the merged cocycle difference agrees identically with $v_t(\mathcal{N}_p(\phi_{\mathbf{a}}) - \mathcal{N}_p(\phi_{\mathbf{a}'}))$ throughout $j \le \lfloor r/2 \rfloor$. We now sum dyadically over the separation scale $j \in \{0, 1, \dots, \lfloor r/2 \rfloor\}$ (plus the tail $j > \lfloor r/2 \rfloor$):
+\begin{itemize}
+  \item \emph{Odd characteristic $p \ge 3$ ($e_p = 1$).} For each $0 \le j \le \lfloor r/2 \rfloor$, partition $J$ into disjoint balls $B_{\alpha, j} = B(y_{\alpha, j}, c q^{-j})$ (small $c > 0$). On the event $E_j(\alpha) := \{v_t(N(\phi_{\mathbf{a}})(y_{\alpha, j}) - N(\phi_{\mathbf{a}'})(y_{\alpha, j})) = j\}$ (probability $\le C_1 q^{-\kappa_1 j}$ by Lemma~\ref{lem:nonlin-ac}(b)), exact $N=1$ similitude yields $|\widetilde{R}_{\mathbf{a},\mathbf{a}'}(y_1) - \widetilde{R}_{\mathbf{a},\mathbf{a}'}(y_2)|_t = q^{-j}|y_1 - y_2|_t$ throughout $B_{\alpha, j}$. Hence $\{y \in B_{\alpha, j} : \widetilde{R}(y) \in 1 + t^r \OK\}$ lies in a single ball of radius $q^{-(r-j)}$ inside $B_{\alpha, j}$ (relative radius $q^{-(r - 2j)}$), carrying mass at most $C_2 q^{-s(r - 2j)}\mu(B_{\alpha, j})$ by Ahlfors $s$-regularity. Summing over $\alpha$ (using $\sum_\alpha \mu(B_{\alpha, j}) = 1$) and $0 \le j \le \lfloor r/2 \rfloor$, plus the tail $C_1 q^{-\kappa_1 r/2}$, gives
+  \[
+    \mathbb{P}\bigl(\widetilde{X}_j \in a_0 + t^r \OK\bigr)^2 \;\le\; C_3 \sum_{j=0}^{\lfloor r/2 \rfloor} q^{-\kappa_1 j}\,q^{-s(r-2j)} + C_3 q^{-\kappa_1 r/2} \;\le\; C_4 (r+1)\,q^{-\frac{1}{2}\min(s, \kappa_1) r}.
+  \]
+  Taking square roots gives $\kappa_\sigma = \frac{1}{4}\min(s, \kappa_1) - \varepsilon$.
+  \item \emph{Characteristic $p = 2$ ($e_p = 2$).} Since every char-$2$ derivative is a power series in $y^2$, $\widetilde{N}$ is $y^2$-Lipschitz; thus on balls $B_{\alpha, j} = B(y_{\alpha, j}, c q^{-j/2})$ (with $c > 0$ small) the variation of $\widetilde{N}(\phi_{\mathbf{a}}) - \widetilde{N}(\phi_{\mathbf{a}'})$ is $\le C c^2 q^{-j} < q^{-j}$, preserving exact valuation $j$ across $B_{\alpha, j}$. By Lemma~\ref{lem:hasse-cocycle}(c)--(d), $\widetilde{R}_{\mathbf{a},\mathbf{a}'}$ obeys exact Frobenius-square similitude $|\widetilde{R}(y_1) - \widetilde{R}(y_2)|_t = q^{-j}|y_1 - y_2|_t^2$ on $B_{\alpha, j}$ whenever $v_t(\widetilde{N}(\phi_{\mathbf{a}})(y_{\alpha, j}) - \widetilde{N}(\phi_{\mathbf{a}'})(y_{\alpha, j})) = j$. The preimage of $1 + t^r \OK$ inside $B_{\alpha, j}$ lies in a ball of radius $q^{-(r-j)/2}$ (relative radius $q^{-(r - 2j)/2}$), carrying mass at most $C_2 q^{-\frac{s}{2}(r - 2j)}\mu(B_{\alpha, j})$. Summing over $0 \le j \le \lfloor r/2 \rfloor$ and the tail gives
+  \[
+    \mathbb{P}\bigl(\widetilde{X}_j \in a_0 + t^r \OK\bigr)^2 \;\le\; C_3 \sum_{j=0}^{\lfloor r/2 \rfloor} q^{-\kappa_1 j}\,q^{-\frac{s}{2}(r-2j)} + C_3 q^{-\kappa_1 r/2} \;\le\; C_4 (r+1)\,q^{-\frac{1}{2}\min(s, \kappa_1) r}.
+  \]
+  (Note that in char~$2$, \eqref{eq:unified-cocycle} contracts by $|\phi_a'|^2$ per step so $\kappa_1 \le s/2 < s$, giving $\min(s, \kappa_1) = \kappa_1$ and $\kappa_\sigma = \kappa_1/4 - \varepsilon$.)
+\end{itemize}
+Under \eqref{eq:supercrit-dyn-thresh}, we have $\Delta := \kappa_\nu + \kappa_\sigma - 1 > 0$. Set $\sigma_j := \mathrm{law}(\widetilde{X}_j \bmod t^{m'_{\mathrm{eff}}})$ for $1 \le j \le k$ and $\mu_1 := \mathrm{law}(\widetilde{X}_{k+1} \bmod t^{m'_{\mathrm{eff}}})$ (so $\|\mu_1\|_2^2 \le q^{-(\kappa_\sigma - \varepsilon)m'_{\mathrm{eff}}}$). Applying our five-line supercritical Parseval flattening engine (Theorem~\ref{thm:parseval} with $\eta := \kappa_\sigma/3$, $k := \lceil (1 - \kappa_\sigma/3)/(\Delta\kappa_\sigma/8) \rceil$) iteratively to $\mu_0$ against $\sigma_1, \dots, \sigma_k$, and closing against $\mu_1$ via the constant-$1$ multilinear Cauchy--Schwarz bridge (\texttt{multilinear\_expSum\_power\_decay} in \texttt{FiniteRingHarmonic.lean}), yields $|\widehat{\mu}(\xi)| \le C q^{-\delta N} = C|\xi|_t^{-\delta}$ with zero PFR and zero tree-avoidance hypotheses.
+
+\smallskip
+\noindent\emph{Verification of the two explicit polynomial families.}
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For $f(z) = t^{-1}(z^{q-1} - 1)$ over $\FF_q((t))$ ($q \ge 5$ odd), the $q - 1$ simple roots $r \in \FF_q^\times$ give inverse branches $\phi_r(y) = r(1 + ty)^{1/(q-1)}$. Since $(q-1)^{-1} \equiv -1 \pmod p$, differentiating yields $\phi_r'(y) = -r t (1 + ty)^{\frac{2-q}{q-1}}$, $\phi_r''(y) = 2 r t^2 (1 + ty)^{\frac{3-2q}{q-1}}$, and $N(\phi_r)(y) = \frac{-2t}{1 + ty}$ (e.g.\ $-2 \equiv 3 \pmod 5$ for $q = 5$). At depth~$2$,
+  \[
+    N(\phi_{r_2} \circ \phi_{r_1})(y) = N(\phi_{r_1})(y) + \phi_{r_1}'(y)\,N(\phi_{r_2})(\phi_{r_1}(y)) \equiv -2t + 2(y + r_1) t^2 \pmod{t^3}.
+  \]
+  Since $2 \neq 0$ in $\FF_q$ (odd $q$), for every fixed $y \in \OK$, $2(y + r_1)$ takes all $q - 1$ distinct values as $r_1$ varies over $\FF_q^\times$ at every single step of valuation jump $\Delta = 1$. Hence $\kappa_1 = s = \log_q(q - 1)$, and $\frac{5}{4}\log_q(q - 1) > 1$ holds for every odd $q \ge 5$ (since $4^5 = 1024 > 625 = 5^4$, and $(q-1)/q^{4/5}$ is strictly increasing for $q \ge 5$).
+  \item For $f(z) = t^{-1}(z^{2^f - 1} + 1)$ over $\FF_{2^f}((t))$ ($f \ge 3$, char~$2$), $P(z) = z^{2^f - 1} + 1$ has $2^f - 1$ simple roots $r \in \FF_{2^f}^\times$ with $P'(r) = r^{2^f - 2} \neq 0$. Since $(1 + u)^{2^f - 1} = (1 + u^{2^f})/(1 + u)$ in characteristic $2$, the inverse branches satisfy $\phi_r(y) = r(1 + ty)^{-1}(1 + t^{2^f} y^{2^f})^{1/(2^f - 1)}$, giving $\phi_r'(y) = r t (1 + t^2 y^2)^{-1} + O(t^{2^f + 1})$, $D^{(3)}\phi_r(y) = r t^3 (1 + t^2 y^2)^{-2} + O(t^{2^f + 1})$, and $\widetilde{N}(\phi_r)(y) = t^2 (1 + t^2 y^2)^{-1} + O(t^{2^f})$. By \eqref{eq:char2-cocycle} at depth~$2$,
+  \[
+    \widetilde{N}(\phi_{r_2} \circ \phi_{r_1})(y) = \widetilde{N}(\phi_{r_1})(y) + \phi_{r_1}'(y)^2 \widetilde{N}(\phi_{r_2})(\phi_{r_1}(y)) \equiv \frac{t^2}{1 + t^2 y^2} + r_1^2 t^4 \pmod{t^6}.
+  \]
+  Because Frobenius $r_1 \mapsto r_1^2$ is a bijection on $\FF_{2^f}^\times$, every step of valuation jump $2$ separates all $2^f - 1$ branches into distinct $\FF_{2^f}^\times$ values, giving $\kappa_1 = s/2$ where $s = \log_{2^f}(2^f - 1)$. Hence $s + \kappa_1/4 = \frac{9}{8}\log_{2^f}(2^f - 1) > 1$ for every $f \ge 3$ (at $f = 3$: $7^9 = 40{,}353{,}607 > 16{,}777{,}216 = 8^8$, giving $\frac{9}{8}\log_8 7 \approx 1.0528 > 1$). \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:subhalf-dyn} (Sub-Half Multiplicative Convolutions)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:subhalf-dyn}]
+For part~(a), let $|\xi|_t = q^N$ ($N$ large) and project all measures modulo $t^N$ onto $R_N$. Because each $\sigma_j$ is an i.i.d.\ digit Cantor measure on $\OK^\times$ with alphabet $D_j \subset \FF_q^\times$ ($|D_j| \ge 2$, $\log_q |D_j| \ge \kappa_0$), each $t^r$-ball carries mass $|D_j|^{-r} \le q^{-\kappa_0 r}$ (zero Frostman error $\varepsilon = 0$). We verify that $\sigma_j$ avoids every twisted valuation-periodic tree $E' = u E \in \mathcal{T}^*_{d,e,\gamma}(L)$ ($u \in R_N^\times$, $E \in \mathcal{T}_{d,e,\gamma}(L)$, $L = \lceil \delta_0 N \rceil$, $df/e \ge 2$):
+\begin{itemize}
+  \item If $d \ge 2$, then $E' \cap \operatorname{supp}(\sigma_j)$ can branch at most $|D_j|$ times at levels $v < L$ with $d \mid v$ and at most once at $d \nmid v$, so $|\pi_L(E' \cap \operatorname{supp}(\sigma_j))| \le |D_j|^{\lceil L/d \rceil} \le |D_j|^{L/2 + 1}$, yielding $\sigma_j(E') \le |D_j| \cdot |D_j|^{-L/2} \le q \cdot q^{-\frac{\kappa_0}{2} L}$.
+  \item If $d = 1$ and $e \mid f$ with $e < f$, then for every level $v < L$ and every coset $u_0 \gamma^v \FF_{p^e}$ ($u_0 := \lc(u) \in \FF_q^\times$), the hypothesis that $D_j - D_j$ is not contained in any translate of $u_0 \gamma^v \FF_{p^e}$ guarantees that any intersection $D_j \cap (a + u_0 \gamma^v \FF_{p^e})$ has cardinality at most $|D_j| - 1$. Multiplying across all $L$ levels yields $\sigma_j(E') \le \bigl(1 - |D_j|^{-1}\bigr)^L \le q^{-c_D L}$.
+\end{itemize}
+Hence all hypotheses of Theorem~\ref{thm:multilinear} hold at modulus $m = N$ with the explicit tree-avoidance exponent $\varepsilon_T = \frac{1}{2}\min(\frac{\kappa_0}{2}, c_D)\delta_0 > 0$, yielding $|\widehat{\mu}(\xi)| \le q^{-\delta_{\mathrm{ml}} N} = |\xi|_t^{-\delta_{\mathrm{ml}}}$ for all large $N$. Part~(b) follows directly by substituting Theorem~\ref{thm:multilinear} (with $\kappa_0 := \min(s, \kappa_\sigma) - \varepsilon$) in place of Theorem~\ref{thm:parseval} inside the $2k + 3$ alternating-block reduction of Theorem~\ref{thm:dynamics-supercrit}.
+\end{proof}
+
+% ============================================================================
+\section{Drinfeld $\FF_q$-Additive Obstructions and Harmonic Applications}\label{sec:applications}
+% ============================================================================
+
+\subsection{Proof of Proposition~\ref{prop:drinfeld} (Drinfeld $\FF_q$-Additive Obstructions)}
+
+\begin{proof}[Proof of Proposition~\ref{prop:drinfeld}]
+Because $W_N = \Span_{\FF_q}\{1, t^2, t^3, \dots, t^{N-1}\}$ is an $(N-1)$-dimensional $\FF_q$-subspace of $\OK$, the classical Ore--Moore theorem shows that $L_{W_N}(z) = \prod_{w \in W_N}(z - w) = \sum_{r=0}^{N-1} c_r z^{q^r} \in \FF_q[t][z]$ is a monic $\FF_q$-additive polynomial of degree $q^{N-1}$ with $c_0 = L_{W_N}'(0) = (-1)^{q^{N-1}-1}\prod_{w \in W_N \setminus \{0\}} w$, hence $v_t(c_0) = v_N = \sum_{w \in W_N \setminus \{0\}} v_t(w)$. For each $1 \le r \le N - 1$, $c_r$ is the $(q^{N-1} - q^r)$-th elementary symmetric polynomial in $W_N \setminus \{0\}$ (up to sign); every summand omits $q^r - 1$ nonzero elements of $W_N$, each of valuation at most $N - 1$, so $v_t(c_r) \ge v_N - (q^r - 1)(N - 1)$.
+
+For any $w \in W_N$ and $u \in \OK$, $\FF_q$-additivity gives
+\[
+  f_N(w + t^N u) = t^{-(v_N + N)} L_{W_N}(t^N u) = \bigl(t^{-v_N} c_0\bigr)\,u + \sum_{r=1}^{N-1} \bigl(t^{N q^r - (v_N + N)} c_r\bigr)\,u^{q^r}.
+\]
+Here $t^{-v_N} c_0 \in \OK^\times$, while for every $r \ge 1$ the coefficient of $u^{q^r}$ has valuation
+\[
+  v_t(c_r) + N(q^r - 1) - v_N \;\ge\; (q^r - 1)\bigl(N - (N - 1)\bigr) = q^r - 1 \;\ge\; 1.
+\]
+By Hensel's lemma (or Banach contraction on $\OK$), there exists a unique $\FF_q$-linear analytic contraction $\psi : \OK \to \OK$ with $\psi(y) = (t^{-v_N} c_0)^{-1} y + O(t)$ such that the $q^{N-1}$ inverse branches of $f_N$ on $\OK$ are precisely $\phi_w(y) := w + t^N \psi(y)$ ($w \in W_N$). Every branch contracts by exact ratio $q^{-N}$ with pairwise disjoint images $w + t^N \OK$, so $J(f_N) = \bigcap_{k \ge 0} f_N^{-k}(\OK)$ is a compact $\FF_q$-linear Cantor subspace of $\OK$ of exact Hausdorff dimension
+\[
+  \dimH\bigl(J(f_N)\bigr) = \frac{\log(q^{N-1})}{\log(q^N)} = \frac{N-1}{N}.
+\]
+
+For $N \ge 3$, we have $\FF_q \subset W_N \subset J(f_N)$ and $t^2 \in W_N \subset J(f_N)$. Moreover, for $N \ge 4$ we already have $t^3 \in W_N \subset J(f_N)$ (giving $t = t^3 / t^2$), while for $N = 3$ the image $\phi_0(1) = t^3 \psi(1) \in J(f_3)$ has exact valuation $v_t(\phi_0(1)) = 3$, so $x := \phi_0(1) / t^2 = t\psi(1)$ lies in the closed subfield $F \subseteq K$ generated by $J(f_3)$ and satisfies $v_t(x) = 1$; since $\FF_q \subset F$ and $x$ is a uniformizer of $K$, every element of $K$ expands as a convergent Laurent series in $x$ over $\FF_q$, forcing $F \supseteq \FF_q((x)) = K$. In every case $N \ge 3$, $v_t(J(f_N) - J(f_N))$ contains both $2$ and $3$, hence $\gcd\bigl(v_t(J(f_N) - J(f_N))\bigr) = 1$, the closed subfield generated by $J(f_N)$ is all of $K = \FF_q((t))$, and $J(f_N)$ cannot lie in any proper twisted subring $R^{(d,e,\gamma)}$ ($df/e \ge 2$). By contrast, when $N = 2$ ($W_2 = \FF_q$, $f_2(z) = t^{-2}(z^q - z)$), every branch satisfies $\phi_r(y) = r - \sum_{j \ge 0}(t^2 y)^{q^j} \in \FF_q[[t^2]]$ for $y \in \FF_q[[t^2]]$, giving $J(f_2) = \FF_q[[t^2]]$ (dimension $1/2$).
+
+Finally, because $J(f_N)$ is a compact additive subgroup of $\OK$ and each level-$k$ approximation is a uniform average over a finite subgroup of $\OK / t^{kN}\OK$, the equilibrium (Brolin--Lyubich) measure $\mu_N$ is the normalized Haar probability measure on $J(f_N)$. By Pontryagin orthogonality, $\widehat{\mu_N}(\xi) = 1$ if $\xi \in J(f_N)^\perp := \{\xi \in K : \psi_K(\xi x) = 1\;\forall x \in J(f_N)\}$ and $0$ otherwise. Because $J(f_N)$ has infinite index in $\OK$ (every $t$-adic coordinate in residue class $1 \bmod N$ is determined linearly by lower coordinates), $J(f_N)^\perp$ is unbounded in $K$, giving $\limsup_{|\xi|_t \to \infty}|\widehat{\mu_N}(\xi)| = 1$.
+\end{proof}
+
+\subsection{Proof of Corollaries~\ref{cor:normality} and \ref{cor:restriction}}
+
+\begin{proof}[Proof of Corollary~\ref{cor:normality}]
+Identify $\OK = \FF_q[[t]]$ with the digit space $\FF_q^{\NN}$ via $x = \sum_{j \ge 0} x_j t^j$, on which the $t$-adic shift acts by $(T_t x)_j = x_{j+1}$. Frequencies $\xi \in K / \OK$ correspond bijectively to finitely supported sequences $\xi : \NN \to \FF_q$ via $\xi \mapsto \sum_{j \ge 0} \xi_j t^{-(j+1)}$, with norm $|\xi|_t = q^{\max(\operatorname{supp}(\xi)) + 1}$ for $\xi \neq 0$, and the shift adjoint acts by $\psi_K(\xi\,T_t^k x) = \psi_K((S^k \xi) x)$ where $(S^k \xi)_r = \xi_{r-k}$ for $r \ge k$ and $0$ for $r < k$. Crucially, because $\OK$ has \emph{zero carries}, for any $\xi \neq 0$ and $0 \le j < k$ the top nonzero coordinate of $S^k \xi - S^j \xi$ sits strictly at $\max(\operatorname{supp}(\xi)) + k$, giving the exact ultrametric frequency-separation identity
+\begin{equation}\label{eq:exact-freq-sep}
+  |S^k \xi - S^j \xi|_t = q^k |\xi|_t \qquad (0 \le j < k).
+\end{equation}
+Expanding the $L^2(\mu)$-norm of the Weyl average $W_N(\xi; x) := \frac{1}{N}\sum_{k=0}^{N-1} \psi_K(\xi\,T_t^k x)$ yields
+\begin{align*}
+  \int_{\OK} |W_N(\xi; x)|^2\,d\mu(x)
+  &= \frac{1}{N} + \frac{2}{N^2}\sum_{0 \le j < k < N} \operatorname{Re}\widehat{\mu}(S^k \xi - S^j \xi) \\
+  &\le \frac{1}{N} + \frac{2}{N^2}\sum_{k=1}^{N-1} k \cdot C\bigl(q^k |\xi|_t\bigr)^{-\delta}
+   \;\le\; \frac{1}{N}\left(1 + \frac{2C}{1 - q^{-\delta}}\right),
+\end{align*}
+using $|\xi|_t \ge q > 1$ and $\sum_{k=1}^{N-1} k q^{-\delta k} \le N \sum_{k=1}^\infty q^{-\delta k}$ (in fact even sharper: bounding $\sum_{0 \le j < k < N} q^{-\delta k} \le N \sum_{r=1}^\infty q^{-\delta r}$ directly via $k - j \ge 1$ and $k \ge k - j$ gives $\frac{1}{N}(1 + \frac{2C}{1 - q^{-\delta}})$, matching our Lean proof). By Markov's inequality and Borel--Cantelli along the square subsequence $N = j^2$ (since $\sum_{j \ge 1} j^{-2} < \infty$), followed by deterministic gap bridging $|W_N - W_{j^2}| \le \frac{2(N - j^2)}{N} \le 4/j$ for $j^2 \le N < (j+1)^2$, we obtain $W_N(\xi; x) \to 0$ for $\mu$-a.e.\ $x$ and all $\xi \in K \setminus \OK$ simultaneously (countably many classes in $K/\OK$).
+
+Finally, for any cylinder $C(a_0, \dots, a_{n-1}) = \{x \in \OK : x_i = a_i\;\forall 0 \le i < n\}$, orthogonality of the trace character on $\FF_q^n$ yields the exact finite Fourier expansion
+\[
+  \mathbf{1}_{C(a_0, \dots, a_{n-1})}(x) = q^{-n}\sum_{\xi \in \FF_q^n} \overline{\psi_K(\xi a)}\,\psi_K(\xi x),
+\]
+whose $\ell^1$-Fourier norm is $q^{-n}\sum_{\xi \in \FF_q^n} |\overline{\psi_K(\xi a)}| = q^{-n} \cdot q^n = 1$ identically (zero carry-induced $\log$-loss, unlike $\ZZ_p$). Taking ergodic averages and applying $W_N(\xi; x) \to 0$ for every $\xi \in \FF_q^n \setminus \{0\}$ gives $\frac{1}{N}\sum_{k=0}^{N-1} \mathbf{1}_{C(a_0,\dots,a_{n-1})}(T_t^k x) \to q^{-n}$ simultaneously for all $n \ge 1$ and all $(a_0, \dots, a_{n-1}) \in \FF_q^n$ on a single full-$\mu$-measure set. (This entire measure-theoretic theorem is formalized end-to-end in \texttt{TadicNormalityAE.lean}.)
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:restriction}]
+Part~(a) follows from the local-field Mockenhaupt--Mitsis--Bak--Seeger restriction mechanism \cite{Moc00,Mit02,Pap10,BS11,FH20}: decompose $\widehat{\mu} = \sum_{k=0}^\infty \widehat{\mu}_k$ into exact ultrametric frequency shells $\{|\xi|_t = q^k\}$ (with $\widehat{\mu}_k := \widehat{\mu}\,\chi_k$, where $\chi_k := \mathbf{1}_{t^{-k}\OK \setminus t^{-(k-1)}\OK}$ for $k \ge 1$ and $\chi_0 := \mathbf{1}_{\OK}$ have smooth inverse Fourier transforms supported on balls of radius $q^{-k}$), and consider the convolution operators $T_k g := g * (\mu * \check{\chi}_k)$ (satisfying $\widehat{T_k g} = \widehat{g}\,\widehat{\mu}_k$). By Young's inequality and the Frostman bound, $\|T_k\|_{L^1(K) \to L^\infty(K)} = \|\mu * \check{\chi}_k\|_{L^\infty} \le C_s' q^{(1-s)k}$, while by Plancherel and Fourier decay, $\|T_k\|_{L^2(K) \to L^2(K)} = \|\widehat{\mu}_k\|_{L^\infty} \le C_\delta q^{-\delta k}$. Real interpolation at the Bak--Seeger endpoint $p_0 = \frac{2(1-s+\delta)}{2(1-s)+\delta}$ \cite{BS11} yields $\|g \mapsto \widehat{g}\|_{L^r(K) \to L^2(\mu)} \le C_r$ for all $1 \le r \le p_0$.
+
+For part~(b), normalizing Haar measure on $K$ by $\operatorname{vol}(\OK) = 1$, each shell $\{|\xi|_t = q^k\}$ ($k \ge 0$) has Haar measure $(1 - q^{-1}) q^k$. Hence for $m > 1/\delta$, the Fourier transform $\widehat{\mu^{*m}}(\xi) = \widehat{\mu}(\xi)^m$ satisfies $|\widehat{\mu^{*m}}(\xi)| \le C_\delta^m |\xi|_t^{-m\delta} \in L^1(K)$ (since $\int_{|\xi|_t \ge 1} |\xi|_t^{-m\delta}\,d\xi = \sum_{k=0}^\infty (1 - q^{-1}) q^{k(1 - m\delta)} < \infty$). By Fourier inversion on $K$, $\mu^{*m}$ has continuous density $h_m(x) = \int_K \widehat{\mu}(\xi)^m \overline{\psi_K(\xi x)}\,d\xi$. For $|y|_t = q^{-r}$, splitting the integral at $|\xi|_t = q^r$ (noting $\psi_K(\xi y) = 1$ for $|\xi|_t \le q^r$) yields $|h_m(x + y) - h_m(x)| \le 2 \int_{|\xi|_t > q^r} C_\delta^m |\xi|_t^{-m\delta}\,d\xi = O(q^{-(m\delta - 1)r}) = O(|y|_t^{m\delta - 1})$, so $h_m \in \Lambda_{m\delta - 1}(K)$. Since $h_m \ge 0$ is continuous and $\int_K h_m = 1$, there exists $x_0$ with $h_m(x_0) > 0$, hence a nonempty clopen ball $B(x_0, \rho) \subset \operatorname{supp}(\mu^{*m}) \subseteq J + \cdots + J$.
+\end{proof}
+
+% ============================================================================
+\section{Lean 4.36.0 Formalization and Honest Verification Boundary}\label{sec:lean}
+% ============================================================================
+
+The accompanying Lean~4.36.0 library \texttt{lean/CharpSumProduct/} (8{,}940 lines across 7 submodules plus the root audit file \texttt{lean/CharpSumProduct.lean}, pinned to \texttt{mathlib4} commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842} with \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}) compiles cleanly with zero errors, zero \texttt{sorry}s, zero \texttt{admit}s, and zero custom axioms. All 91 flagship exported declarations are checked via \texttt{\#print axioms} in \texttt{CharpSumProduct.lean} and depend strictly on Lean's standard logical foundation \texttt{[propext, Classical.choice, Quot.sound]}.
+
+To maintain complete transparency between machine-verified theorems and paper-only analytic arguments, Table~\ref{tab:lean-boundary} records the exact verification boundary of every major result in this paper.
+
+\begin{table}[h]
+\centering
+\caption{Honest Lean~4.36.0 verification boundary across all main results and supporting engines.}
+\label{tab:lean-boundary}
+\small
+\begin{tabular}{@{}p{3.1cm}p{4.3cm}p{2.3cm}p{4.6cm}@{}}
+\toprule
+Paper Result & Lean Module \& Flagship Theorems & Status & Exact Coverage / External Input \\
+\midrule
+Theorem~\ref{thm:parseval} (5-line supercritical Parseval) & \texttt{SupercriticalParseval.lean}: \texttt{ringDFT\_mulShift\_eq\_pushProj}, \texttt{parseval\_asymmetric\_l2\_flattening\_supercritical} & \textbf{Unconditional in Lean} & Full end-to-end proof on \texttt{TruncPoly F m}; zero external axioms or PFR inputs. \\
+Proposition~\ref{prop:sharp} (Twisted subring sharpness) & \texttt{SupercriticalParseval.lean}: \texttt{twistedSubring\_add\_twistedSharpModule\_finrank}, \texttt{twistedSharpModule\_uniform\_zero\_flattening} & \textbf{Unconditional in Lean} & Full subring, submodule, exact dimension sum, and pointwise zero-flattening proof for every unit $b \in R^{(d,e,\gamma)}_m$; Frostman verification for $m \ge 2d$ proved on paper. \\
+Lemma~\ref{lem:fiber} \& \ref{lem:prod-submod} (Fiber \& submodularity) & \texttt{DirectSumFiber.lean}, \texttt{SubHalfEngine.lean}: \texttt{direct\_sum\_mul\_fiber\_finrank\_bound}, \texttt{submodularity\_mul\_prod\_finrank} & \textbf{Unconditional in Lean} & Full constant-$1$ fiber, zero-divisor preservation, and product-of-differences submodularity. \\
+Theorem~\ref{thm:kneser-mann} (Finite-scale Kneser--Mann) & \texttt{SubHalfEngine.lean}: \texttt{schnirelmann\_basis\_covering}, \texttt{kneser\_mann\_interval\_lift} & \textbf{Conditional on Kneser \cite{Kne55}} & Step~1b, Step~2 (full Schnirelmann 1930 basis theorem proved from scratch with $r_1 = 2\lceil 3/\alpha \rceil$), and Step~3 unconditional for the $\varepsilon_B = 0$ variant; finite-cyclic Kneser passed as explicit \texttt{Prop} \texttt{FiniteCyclicKneserProp}; the $\varepsilon_B > 0$ refinement with Mann's $r_1 = \lceil 3/\alpha \rceil$ is proved on paper. \\
+Lemma~\ref{lem:field-gen} \& Theorem~\ref{thm:subhalf} Step~3 & \texttt{TruncPolyRing.lean}, \texttt{SubHalfEngine.lean}: \texttt{stabilizer\_chain\_field\_generation}, \texttt{homogeneous\_coset\_descent\_to\_twisted\_tree}, \texttt{graded\_slice\_basis\_contradiction} & \textbf{Unconditional in Lean} & Full stabilizer chain, abstract \texttt{CommGroup} homomorphism descent (ratio-subfield extraction in \texttt{TruncPoly} assembled on paper), tree branching, and graded-slice contradiction with exact constant $64$. \\
+Theorem~\ref{thm:subhalf} Step~1 (BSG + GGMT PFR) & \texttt{SubHalfEngine.lean}: \texttt{GGMT\_PFR\_Prop} & \textbf{Paper proof} & Dyadic level-set reduction, per-$b$ two-set BSG \cite{TV06}, double Cauchy--Schwarz, and GGMT PFR \cite{GGMT24} stated faithfully (\texttt{GGMT\_PFR\_Prop}) and assembled on paper. \\
+Theorem~\ref{thm:multilinear} (Multilinear bridge) & \texttt{FiniteRingHarmonic.lean}: \texttt{iterAsymStep\_preserves\_ideal\_bound}, \texttt{multilinear\_expSum\_power\_decay\_from\_gain} & \textbf{Unconditional bridge} & Exact constant-$1$ bidirectional Cauchy--Schwarz, zero-loss Frostman preservation, \texttt{asymStep\_l2\_contraction}, and invariant-predicate iterative decay verified on arbitrary finite commutative rings; flattening input enters via Theorems~\ref{thm:parseval}/\ref{thm:subhalf}. \\
+Lemma~\ref{lem:hasse-cocycle}(a)--(d) (Char-$2$ Hasse--Schmidt) & \texttt{HasseSchmidtCocycle.lean}: \texttt{char2\_frobenius\_cocycle\_comp}, \texttt{char2\_additive\_series\_frobeniusNonlinearity\_eq\_zero}, \texttt{char2\_log\_ratio\_hasse\_deriv}, \texttt{ultrametric\_char2\_frobenius\_similitude} & \textbf{Unconditional in Lean} & Full formal-series chain rules ($D^{(1)},D^{(2)},D^{(3)}$), Frobenius cocycle, $\FF_2$-additive annihilation, exact logarithmic ratio identity~(d), and ultrametric metric similitude. \\
+Theorems~\ref{thm:dynamics-supercrit}--\ref{thm:subhalf-dyn}, Prop.~\ref{prop:drinfeld}, Cor.~\ref{cor:restriction} & Paper Sections~\ref{sec:dynamics}--\ref{sec:applications} & \textbf{Paper proof + FFT controls} & Analytic Gibbs decoupling, Hensel branch lifting, Drinfeld subgroups, and Bak--Seeger interpolation proved on paper; independently tested by 11 exact FFT controls. \\
+Corollary~\ref{cor:normality} (a.e.\ $t$-adic normality) & \texttt{TadicNormalityAE.lean}: \texttt{cylinder\_fourier\_l1\_norm\_eq\_one}, \texttt{tadic\_weyl\_l2\_variance\_bound}, \texttt{tadic\_normal\_all\_cylinders\_ae} & \textbf{End-to-end in Lean} & Full measure-theoretic proof on \texttt{Measure ($\NN \to F$)} including constant-$1$ cylinder $\ell^1$ norm, Markov + Borel--Cantelli along $j^2$, and simultaneous convergence over all cylinders. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\appendix
+\section{Deterministic Dual-Litmus Numerical Verification}\label{app:numerics}
+% ============================================================================
+
+To provide independent non-tautological stress tests of Theorems~\ref{thm:parseval}, \ref{thm:subhalf}, \ref{thm:multilinear}, \ref{thm:dynamics-supercrit}, and \ref{thm:subhalf-dyn} as well as Propositions~\ref{prop:sharp} and \ref{prop:drinfeld}, the companion script \texttt{scripts/verify\_charp\_sumproduct\_fourier.py} executes 11 deterministic controls (zero sampling noise, exact polynomial arithmetic, exact Hensel/Newton branch lifting, and exact multidimensional FFTs across up to $7^8 = 5{,}764{,}801$ frequencies; total runtime $6.25\,\mathrm{s}$). All assertions pass strictly.
+
+\subsection{Finite-Ring $L^2$-Flattening Controls (R1, R2, R3)}
+
+\begin{table}[h]
+\centering
+\caption{Exact finite-ring flattening ratio $\mathbb{E}_{b\sim\sigma}\|\nu \boxplusm (b\nu)\|_2^2 / \|\nu\|_2^2$ across supercritical (R1), sub-half below Parseval (R2), and twisted-subring (R3) controls.}
+\label{tab:ring-controls}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Control & Ring & Regime & $m$ & Obstruction Set Ratio & Escaped / Supercritical Ratio \\
+\midrule
+R1 & $\FF_2[t]/(t^m)$ & $\kappa_\nu = \frac{2}{3}$, $\kappa_\sigma = \frac{1}{3}$ vs.\ $\frac{1}{2}$ & $6$ & $1.000000$ ($\FF_2[[t^3]]^\times$) & $0.500000$ ($2^{-1.000}$, $\FF_2[[t^2]]^\times$) \\
+R1 & $\FF_2[t]/(t^m)$ & $\kappa_\nu = \frac{2}{3}$, $\kappa_\sigma = \frac{1}{3}$ vs.\ $\frac{1}{2}$ & $9$ & $1.000000$ ($\FF_2[[t^3]]^\times$) & $0.312500$ ($2^{-1.678}$, $\FF_2[[t^2]]^\times$) \\
+R1 & $\FF_2[t]/(t^m)$ & $\kappa_\nu = \frac{2}{3}$, $\kappa_\sigma = \frac{1}{3}$ vs.\ $\frac{1}{2}$ & $12$ & $1.000000$ ($\FF_2[[t^3]]^\times$) & $0.187500$ ($2^{-2.415}$, $\FF_2[[t^2]]^\times$) \\
+\midrule
+R2 & $\FF_2[t]/(t^m)$ & Sub-half $\kappa_\nu + \kappa_\sigma = \frac{2}{3} < 1$ & $6$ & $1.000000$ ($B_{\mathrm{per}}, \gcd=3$) & $0.437500$ ($B_{\mathrm{sub}}$) / $0.625000$ ($B_{\mathrm{sub}}^{\mathrm{eq}}$) \\
+R2 & $\FF_2[t]/(t^m)$ & Sub-half $\kappa_\nu + \kappa_\sigma = \frac{2}{3} < 1$ & $9$ & $1.000000$ ($B_{\mathrm{per}}, \gcd=3$) & $0.250000$ ($B_{\mathrm{sub}}$) / $0.375000$ ($B_{\mathrm{sub}}^{\mathrm{eq}}$) \\
+R2 & $\FF_2[t]/(t^m)$ & Sub-half $\kappa_\nu + \kappa_\sigma = \frac{2}{3} < 1$ & $12$ & $1.000000$ ($B_{\mathrm{per}}, \gcd=3$) & $0.140625$ ($B_{\mathrm{sub}}$) / $0.218750$ ($B_{\mathrm{sub}}^{\mathrm{eq}}$) \\
+\midrule
+R3 & $\FF_4[t]/(t^m)$ & Twisted $\FF_2[[\omega t]]$, $\kappa=\frac{1}{2}$ & $4$ & $1.000000$ ($\gcd=1, \bigcup W_v=\FF_4$) & $0.562500$ ($B_{\mathrm{flip1}}$) / $0.312500$ ($B_{\mathrm{esc}}$) \\
+R3 & $\FF_4[t]/(t^m)$ & Twisted $\FF_2[[\omega t]]$, $\kappa=\frac{1}{2}$ & $6$ & $1.000000$ ($\gcd=1, \bigcup W_v=\FF_4$) & $0.515625$ ($B_{\mathrm{flip1}}$) / $0.109375$ ($B_{\mathrm{esc}}$) \\
+R3 & $\FF_4[t]/(t^m)$ & Twisted $\FF_2[[\omega t]]$, $\kappa=\frac{1}{2}$ & $8$ & $1.000000$ ($\gcd=1, \bigcup W_v=\FF_4$) & $0.503906$ ($B_{\mathrm{flip1}}$) / $0.035156$ ($B_{\mathrm{esc}}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ring-controls} directly confirms three key structural predictions: (i) R1 displays the sharp transition at $\kappa_\nu + \kappa_\sigma = 1$; (ii) R2 confirms exponential flattening at $\kappa_\nu = \kappa_\sigma = 1/3$ ($\kappa_\nu + \kappa_\sigma = 2/3 < 1$, where Parseval fails completely), even for the matched-cardinality $\gcd = 1$ family $B_{\mathrm{sub}}^{\mathrm{eq}}$ ($|B_{\mathrm{sub}}^{\mathrm{eq}}| = |B_{\mathrm{per}}| = 2^{m/3 - 1}$); and (iii) R3 confirms the twisted subring sharpness catch $R_{\mathrm{tw}} = \FF_2[[\omega t]]/(t^m)$ (exact ratio $1.000000$ despite $\gcd = 1$ and $\bigcup_v W_v = \FF_4$) alongside immediate exponential flattening once the twisted phase lock is broken ($B_{\mathrm{esc}}$).
+
+\subsection{Positive Dynamical Controls (P1, P2, P3, P4a, P4b) and Drinfeld Negative Controls (N1a, N1b, N2)}
+
+\begin{table}[h]
+\centering
+\caption{Exact full-FFT shell maxima $\max_{|\xi|_t = q^m}|\widehat{\mu}(\xi)|$ across odd-char supercritical (P1), char-$2$ (P2, P3), sub-half hyperbolic (P4a), sub-half multiplicative convolutions (P4b), and Drinfeld $\FF_2$-additive controls (N1a, N1b, N2).}
+\label{tab:dyn-controls}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Control & Field \& System & $\dimH$ & Shells Evaluated & Shell Maxima $|\widehat{\mu}|$ & Empirical $\hat{\delta}$ / Status \\
+\midrule
+P1 & $\FF_5((t))$, $t^{-1}(z^4 - 1)$ & $0.8614$ & $5^2\text{--}5^6$ & $0.2500 \to 0.0938 \to 0.0742 \to 0.0449 \to 0.0376$ & $\hat{\delta}=0.2811$, Thm~\ref{thm:dynamics-supercrit}(a) \\
+P2 & $\FF_4((t))$, $t^{-1}(z^3+z^2+z)$ & $0.7925$ & $4^2\text{--}4^7$ & $0.3333 \to 0.1852 \to 0.1358 \to 0.0864 \to 0.0864 \to 0.0599$ & $\hat{\delta}=0.2333$, char~$2$ \\
+P3 & $\FF_8((t))$, $t^{-1}(z^7 + 1)$ & $0.9358$ & $8^2\text{--}8^5$ & $0.1429 \to 0.0262 \to 0.0229 \to 0.0091$ & $\hat{\delta}=0.4037$, Thm~\ref{thm:dynamics-supercrit}(b) \\
+P4a & $\FF_7((t))$, $t^{-1}(z^2 - 1)$ & $0.3562$ & $7^2\text{--}7^8$ & $0.9010 \to 0.9010 \to 0.8117 \to 0.7314 \to 0.5937 \to 0.4696 \to 0.3616$ & $\hat{\delta}=0.1059$ ($m=4\text{--}8$) \\
+P4b & $\FF_7[t]/(t^6)$, $\nu_0^{\boxtimes k}$ ($D=\{1,2\}$) & $0.3562$ & $7^6$ ($k=1\text{--}4$) & $0.9010 \to 0.4623 \to 0.0721 \to 0.0148$ & Thm~\ref{thm:subhalf-dyn}(a) ($2\dimH < 1$) \\
+\midrule
+N2 & $\FF_2((t))$, $N=2$ ($W_2=\{0,1\}$) & $0.5000$ & $2^1\text{--}2^{10}$ & Exact $\{0, 1\}$, $\gcd = 2$ (subfield $\FF_2[[t^2]]$) & Unit peaks at $2^{2,4,6,8,10}$ \\
+N1a & $\FF_2((t))$, $N=3$ ($W_3=\langle 1,t^2\rangle$) & $0.6667$ & $2^1\text{--}2^{12}$ & Exact $\{0, 1\}$, $\gcd = 1$ (non-subfield!) & Unit peaks at $2^{2,5,8,11}$ \\
+N1b & $\FF_2((t))$, $N=4$ ($W_4=\langle 1,t^2,t^3\rangle$) & $0.7500$ & $2^1\text{--}2^{12}$ & Exact $\{0, 1\}$, $\gcd = 1$ (non-subfield!) & Unit peaks at $2^{2,6,10}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Additional exact invariants verified programmatically include: seed-independence of the equilibrium measure for P1--P3 and P4a; top-digit total-variation decay to $0.016406$ (P1, $m=6$), $0.001715$ (P2, $m=7$), $0.000364$ (P3, $m=5$), and $0.055804$ (P4a, $m=8$); and exact formal power-series verification for P3 showing depth-$1$ $\widetilde{N}(\phi_r)(0) \equiv t^2 \pmod{t^6}$ is constant across all $7$ branches while depth-$2$ $\widetilde{N}(\phi_{r_1}\circ\phi_{r_2})(0) \equiv t^2 + r_2^2 t^4 \pmod{t^6}$ attains all $7$ distinct nonzero values $\{r^2 : r \in \FF_8^\times\} = \FF_8^\times$ (in basis $1, \alpha, \alpha^2$ with $\alpha^3 + \alpha + 1 = 0$: $\{1\mapsto 1, 2\mapsto 4, 3\mapsto 5, 4\mapsto 6, 5\mapsto 7, 6\mapsto 2, 7\mapsto 3\}$).
+
+
+
+\begin{thebibliography}{99}
+
+\bibitem{BS11}
+J.-G. Bak and A. Seeger,
+\emph{Extensions of the Stein--Tomas theorem},
+Math. Res. Lett. \textbf{18} (2011), no. 4, 767--781.
+(\texttt{arXiv:1004.4948})
+
+\bibitem{BKS24}
+S. Baker, O. Khalil, and T. Sahlsten,
+\emph{Fourier decay from $L^2$-flattening},
+preprint (2024), \texttt{arXiv:2407.16699}.
+
+\bibitem{BS23}
+S. Baker and T. Sahlsten,
+\emph{Spectral gaps and Fourier dimension for self-conformal sets with overlaps},
+J. Eur. Math. Soc. (JEMS), to appear; \texttt{arXiv:2306.01389}.
+
+\bibitem{Ben19}
+R. L. Benedetto,
+\emph{Dynamics in One Non-Archimedean Variable},
+Graduate Studies in Mathematics, vol. 198, American Mathematical Society, Providence, RI, 2019.
+
+\bibitem{Blo25}
+T. F. Bloom,
+\emph{A polynomial Freiman--Ruzsa inverse theorem for function fields},
+Discrete Anal. \textbf{2025}, Paper No. 24, 11 pp.
+(\texttt{arXiv:2501.11580})
+
+\bibitem{Bou10}
+J. Bourgain,
+\emph{The discretized sum-product and projection theorems},
+J. Anal. Math. \textbf{112} (2010), no. 1, 193--236.
+
+\bibitem{DEL63}
+H. Davenport, P. Erd\H{o}s, and W. J. LeVeque,
+\emph{On Weyl's criterion for uniform distribution},
+Michigan Math. J. \textbf{10} (1963), no. 3, 311--314.
+
+\bibitem{dS25}
+N. de Saxc\'e,
+\emph{A presentation of the discretized sum-product in division algebras},
+in \emph{Recent Developments in Fractals and Related Fields}, Trends in Mathematics, Springer Nature Switzerland, 2025, pp. 347--372.
+(\texttt{hal-04730759})
+
+\bibitem{Dys45}
+F. J. Dyson,
+\emph{A theorem on the densities of sets of integers},
+J. London Math. Soc. \textbf{20} (1945), no. 1, 8--14.
+
+\bibitem{FH20}
+R. Fraser and K. Hambrook,
+\emph{Explicit Salem sets, Fourier restriction, and metric Diophantine approximation in the $p$-adic numbers},
+Proc. Roy. Soc. Edinburgh Sect. A \textbf{150} (2020), no. 3, 1265--1288.
+(\texttt{arXiv:1708.05770})
+
+\bibitem{GGMT24}
+W. T. Gowers, B. Green, F. Manners, and T. Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+preprint (2024), \texttt{arXiv:2404.02244}.
+
+\bibitem{GGMT25}
+W. T. Gowers, B. Green, F. Manners, and T. Tao,
+\emph{On a conjecture of Marton},
+Ann. of Math. (2) \textbf{201} (2025), no. 2, 515--549.
+(\texttt{arXiv:2311.05762})
+
+\bibitem{HLX02}
+X.-D. Hou, K. H. Leung, and Q. Xiang,
+\emph{A generalization of an addition theorem of Kneser},
+J. Number Theory \textbf{97} (2002), no. 1, 1--9.
+
+\bibitem{Kne55}
+M. Kneser,
+\emph{Ein Satz \"uber abelsche Gruppen mit Anwendungen auf die Geometrie der Zahlen},
+Math. Z. \textbf{61} (1955), 429--434.
+
+\bibitem{Lia24}
+J.-J. Liao,
+\emph{Improved exponent for Marton's conjecture in $\FF_2^n$},
+preprint (2024), \texttt{arXiv:2404.09639}.
+
+\bibitem{LL26}
+C. Liu and L. Liao,
+\emph{$P$-adic $s$-energy and Fourier dimension},
+preprint (2026), \texttt{arXiv:2609.22881}.
+
+\bibitem{LSG22}
+B. Longo and A. Salehi Golsefidy,
+\emph{Towards super-approximation in positive characteristic},
+J. Lond. Math. Soc. (2) \textbf{105} (2022), no. 2, 1200--1261.
+(\texttt{arXiv:1908.07014})
+
+\bibitem{Man42}
+H. B. Mann,
+\emph{A proof of the fundamental theorem on the density of sums of sets of positive integers},
+Ann. of Math. (2) \textbf{43} (1942), no. 3, 523--527.
+
+\bibitem{Mit02}
+T. Mitsis,
+\emph{A Stein--Tomas restriction theorem for general measures},
+Publ. Math. Debrecen \textbf{60} (2002), no. 1--2, 89--99.
+
+\bibitem{Moc00}
+G. Mockenhaupt,
+\emph{Salem sets and restriction properties of Fourier transforms},
+Geom. Funct. Anal. \textbf{10} (2000), no. 6, 1579--1587.
+
+\bibitem{Pap10}
+C. Papadimitropoulos,
+\emph{Salem sets in local fields, the Fourier restriction phenomenon and the Hausdorff--Young inequality},
+J. Funct. Anal. \textbf{259} (2010), no. 1, 1--27.
+
+\bibitem{SS24}
+T. Sahlsten and C. Stevens,
+\emph{Fourier transform and expanding maps on Cantor sets},
+Amer. J. Math. \textbf{146} (2024), no. 4, 945--982.
+(\texttt{arXiv:2009.01703})
+
+\bibitem{SG20}
+A. Salehi Golsefidy,
+\emph{Sum-product phenomena: $p$-adic case},
+J. Anal. Math. \textbf{142} (2020), no. 2, 349--419.
+(\texttt{arXiv:1602.00400})
+
+\bibitem{She26}
+J. Shen,
+\emph{$p$-adic sum-product, projections, and Furstenberg sets},
+preprint (2026), \texttt{arXiv:2607.12251}.
+
+\bibitem{Tao09}
+T. Tao,
+\emph{The sum-product phenomenon in arbitrary rings},
+Contrib. Discrete Math. \textbf{4} (2009), no. 2, 59--82.
+(\texttt{arXiv:0806.2497})
+
+\bibitem{PFRlean}
+T. Tao et al.,
+\emph{Polynomial Freiman--Ruzsa (PFR) Lean 4 formalization},
+GitHub repository \texttt{https://github.com/teorth/pfr}, 2023--2025.
+
+\bibitem{TV06}
+T. Tao and V. H. Vu,
+\emph{Additive Combinatorics},
+Cambridge Studies in Advanced Mathematics, vol. 105, Cambridge University Press, Cambridge, 2006.
+
+\end{thebibliography}
+
+\end{document}
