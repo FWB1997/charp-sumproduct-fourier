@@ -1,0 +1,22 @@
+{
+  "title": "Discretized Sum-Product Beyond the Parseval Threshold, Positive-Characteristic L^2-Flattening, and Nonlinear Fourier Decay over F_q((t))",
+  "description": "AMS-art manuscript, deterministic dual-litmus numerical suite, and Lean 4.36.0 formalization (18,749 lines, 150 audited theorems importing Mathlib4 and teorth/pfr, zero sorry, standard axioms only) establishing positive-characteristic discretized sum-product and asymmetric L^2-flattening beyond the Parseval threshold in F_q[[t]]/(t^m), twisted subring sharpness, Frobenius-twisted Hasse-Schmidt cocycles in characteristic 2, unconditional sub-half nonlinear Fourier decay, and exact t-adic shift normality. Companion repository: https://github.com/FWB1997/charp-sumproduct-fourier",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "FWB1997",
+      "orcid": "0009-0007-9713-4257"
+    }
+  ],
+  "keywords": [
+    "discretized sum-product",
+    "L2-flattening",
+    "positive-characteristic local fields",
+    "Polynomial Freiman-Ruzsa",
+    "Hasse-Schmidt derivatives",
+    "nonlinear Fourier decay",
+    "Lean 4"
+  ],
+  "notes": "Authorship & AI Transparency Notice: Substantial mathematical conceptualization, proof construction, manuscript drafting, deterministic numerical verification, and Lean 4.36.0 formalization were carried out by Gemini 4 Neon under human research direction, audit protocol enforcement, and release stewardship. Independent machine verification is provided by the Lean 4.36.0 kernel (zero sorry, zero custom axioms, standard foundational axioms only) and automated GitHub Actions CI."
+}
